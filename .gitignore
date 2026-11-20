@@ -6,5 +6,5 @@ shots/
 *.tgz
 tmp-*
 *.log
-archive/
 preview/
+
