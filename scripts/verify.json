@@ -1,0 +1,15 @@
+{
+  "routes": [
+    "/dsh-ui-studio/ai",
+    "/dsh-ui-studio/ai-dsh",
+    "/dsh-ui-studio/ai-status",
+    "/dsh-ui-studio/ai-test",
+    "/dsh-ui-studio/export",
+    "/dsh-ui-studio/export/info",
+    "/dsh-ui-studio/open-folder",
+    "/dsh-ui-studio/pick-folder",
+    "/dsh-ui-studio/probe"
+  ],
+  "live": "/dsh-ui-studio/ai-status",
+  "markers": ["__ModuleLoader__", "uis-canvas", "buildPackage", "ANIMS"]
+}
