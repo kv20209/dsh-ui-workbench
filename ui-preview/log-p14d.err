@@ -1,0 +1,9 @@
+file:///C:/Users/Administrator/Documents/deepseek-harness/default-workspace/dsh-ui-studio/ui-preview/probe-p14b.mjs:39
+console.log('trigger', JSON.stringify(await ev((() => { const e = document.querySelector('.uis-el.is-sel'); return getComputedStyle(e).animationName })())))
+                                                                  ^
+
+ReferenceError: document is not defined
+    at file:///C:/Users/Administrator/Documents/deepseek-harness/default-workspace/dsh-ui-studio/ui-preview/probe-p14b.mjs:39:67
+    at file:///C:/Users/Administrator/Documents/deepseek-harness/default-workspace/dsh-ui-studio/ui-preview/probe-p14b.mjs:39:152
+
+Node.js v24.22.2

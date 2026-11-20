@@ -1,0 +1,6 @@
+after-add-300ms {"sel":0,"box":0,"status":"","h4":[]}
+after-add-1200ms {"sel":0,"box":0,"status":"","h4":[]}
+click-on-canvas {
+  __err: '{"exceptionId":1,"text":"Uncaught","lineNumber":0,"columnNumber":120,"scriptId":"29","stackTrace":{"callFrames":[{"functionName":"","scriptId":"29","url":"","lineNumber":0,"columnNumber":120},{"functionName":"","scriptId":"29","url":"","lineNumber":0,"columnNumber":336}]},"exception":{"type":"object","subtype":"error","className":"TypeError","description":"TypeError: Cannot read properties of unde'
+}
+after-click-element {"sel":0,"box":0,"status":"","h4":[]}

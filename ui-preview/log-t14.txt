@@ -1,0 +1,22 @@
+sel ok
+apply ok
+card ok
+beforeTrigger {"anim":"uis-fadeIn","dur":"0.4s"}
+setClick ok
+afterSet {"anim":"none","style":"border-radius: 8px; left: 796px; top: 576px; width: 86px; height: 32px;"}
+clickEl ok
+afterClick {"anim":"uis-fadeIn","key":"el-mweghz5b-10"}
+saved 49-app-p14-click-anim.png
+export ok
+run ok
+msg 导出为 HTML 包（单文件多页）
+双击 index.html 即可在浏览器打开；不联网、不依赖任何库。
+导出目录
+✓ index.html
+界面本体（内联样式）
+✓ assets/
+本轮无素材
+✓ preview.png
+画布截图
+✓ 规
+errs []

@@ -1,0 +1,8 @@
+﻿const fs=require('fs')
+let c=fs.readFileSync('client.js','utf8').replace(/\r\n/g,'\n')
+c=c.replace(`['弹窗', '画布上的小确认窗（需先「＋ 新建弹窗」再点）'],`,`['弹窗', '画布上的小确认窗'],`)
+c=c.replace(`      if (!mine.length) h.push('<div class="uis-note">还没有自定义预设：点上面「把当前画布存为预设」，就会在这里多一张卡。</div>')`,`      if (!mine.length) h.push('<div class="uis-mineempty" data-preset-act="save">＋ 把当前画布存为预设</div>')`)
+c=c.replace('.uis-sub{','.uis-mineempty{margin:6px 0;padding:9px 10px;border:1px dashed #3a4557;border-radius:8px;color:#9fb0c8;font-size:11.5px;text-align:center;cursor:pointer}\n.uis-mineempty:hover{border-color:#4f7cff;color:#cfe0ff}\n.uis-sub{')
+fs.writeFileSync('client.js',c,'utf8')
+const j=fs.readFileSync('package.json','utf8').replace('"version": "1.0.7"','"version": "1.0.8"');fs.writeFileSync('package.json',j,'utf8')
+console.log('patched')

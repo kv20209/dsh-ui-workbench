@@ -1,0 +1,5 @@
+trigger "none"
+scroll 7
+state {"anim":"none","info":"has"}
+pet ["DIV.dshwv-root z=9999 1300,700"]
+saved 49-app-p14-click-anim.png

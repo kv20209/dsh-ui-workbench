@@ -1,0 +1,3 @@
+clean 10
+style {"inline":"background: var(--elbg,#8fb0ff); left: 728px; top: 308px; width: 120px; height: 120px; border-radius: 50%; clip-path: circle(50% at 50% 50%);","br":"50%","clip":"circle(50% at 50% 50%)","rect":[1123,519,91,91]}
+saved [1123.280029296875,519.0800170898438,91.199951171875,91.20001220703125]

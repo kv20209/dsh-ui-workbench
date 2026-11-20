@@ -1,0 +1,91 @@
+﻿<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8"><title>CR-05 图层面板 · 实施后界面</title>
+<style>
+  :root{--bg:#0e1014;--panel:#181b21;--panel2:#1d2129;--line:#2b313c;--text:#e8eaf0;--muted:#8a93a3;--dim:#646c7a;--accent:#4f7cff;--ok:#33c07a;--warn:#f5a524}
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:"Segoe UI","Microsoft YaHei",sans-serif;background:var(--bg);color:var(--text);font-size:12px}
+  .title{height:44px;display:flex;align-items:center;gap:10px;padding:0 18px;background:linear-gradient(90deg,#141922,#0e1116);border-bottom:1px solid #232a34}
+  .title b{font-size:13px}.title .tagx{font-size:10.5px;padding:2px 7px;border-radius:999px;border:1px solid #3a4351;color:#9aa4b5}
+  .title .sp{margin-left:auto;color:var(--dim);font-size:11px}
+  .wrap{position:relative;width:1302px;height:962px;overflow:hidden}
+  .base{position:absolute;left:0;top:0;width:1302px;height:962px;display:block}
+  .dim{position:absolute;inset:0;background:rgba(10,12,16,.5)}
+  /* 左侧面板替身 */
+  .lp{position:absolute;left:8px;top:92px;width:262px;height:612px;display:flex;flex-direction:column;background:#181b21;border:1px solid #39414f;border-radius:12px;overflow:hidden;box-shadow:0 20px 46px rgba(0,0,0,.6)}
+  .ltabs{display:flex;gap:2px;padding:6px 6px 0;border-bottom:1px solid #2a313c}
+  .ltab{padding:7px 9px;font-size:11.5px;color:#8a93a3;border-radius:7px 7px 0 0}
+  .ltab.on{background:#2b3446;color:#dfe6ff;box-shadow:inset 0 0 0 1px #3b4a66;font-weight:600}
+  .lhead{display:flex;justify-content:space-between;padding:8px 10px;color:#646c7a;font-size:10.5px;border-bottom:1px solid #232a34}
+  .tree{padding:4px 0 6px}
+  .row{display:flex;align-items:center;gap:6px;height:26px;padding:0 8px;color:#c9d1e0;font-size:11.5px}
+  .row .caret{width:10px;color:#8a93a3;font-size:9px}
+  .row .ic{width:16px;height:16px;border-radius:4px;background:#242c3a;border:1px solid #333c49;display:grid;place-items:center;font-size:9px;color:#9fb0cc;flex:0 0 16px}
+  .row .nm{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .row .op{color:#5f6878;font-size:11px;width:14px;text-align:center}
+  .row.sel{background:#243154;box-shadow:inset 2px 0 0 #4f7cff;color:#eaf0ff}
+  .row.sub{padding-left:26px}
+  .row.mute{color:#5f6878}
+  .row.grp{font-weight:600}
+  .row .badge{margin-left:6px;font-size:9.5px;padding:1px 6px;border-radius:999px;background:#2b3a63;border:1px solid #47619c;color:#cfe0ff}
+  .lfoot{padding:7px 10px;border-top:1px solid #232a34;color:#646c7a;font-size:10.5px;display:flex;justify-content:space-between}
+  .dot{position:absolute;width:20px;height:20px;border-radius:50%;background:#4f7cff;color:#fff;font-size:11px;font-weight:700;display:grid;place-items:center;box-shadow:0 0 0 3px rgba(79,124,255,.25)}
+  .call{position:absolute;background:#1b2029;border:1px solid #39414f;border-radius:10px;box-shadow:0 16px 36px rgba(0,0,0,.55);padding:9px 11px;color:#c9d1e0;font-size:11.5px;line-height:1.65;max-width:268px}
+  .call b{color:#fff}
+  .legend{height:132px;background:#0b0d11;border-top:1px solid #232a34;padding:12px 18px;display:flex;gap:22px;flex-wrap:wrap;align-content:flex-start}
+  .legend .it{display:flex;gap:8px;align-items:flex-start;width:calc(50% - 12px);color:#aeb7c6;font-size:11.5px;line-height:1.6}
+  .legend .it i{flex:0 0 18px;height:18px;border-radius:50%;background:#4f7cff;color:#fff;font-size:10.5px;font-style:normal;font-weight:700;display:grid;place-items:center;margin-top:1px}
+  .legend .it b{color:#e8eaf0}
+  .mask{position:absolute;left:1072px;top:700px;width:222px;height:250px;background:#0f1218;border:1px dashed #2f3744;border-radius:10px;display:grid;place-items:center;text-align:center;color:#5f6878;font-size:10.5px;line-height:1.7;padding:10px}
+</style></head>
+<body>
+<div class="title">
+  <b>CR-05 图层面板（FR-7 补做）· 实施后界面标注稿</b>
+  <span class="tagx">左栏新增「图层」标签页，壳不变</span>
+  <span class="sp">dsh-ui-studio v0.11.0 预览 · 1600×1000</span>
+</div>
+<div class="wrap">
+  <img class="base" src="shots/base-cr04.png">
+  <div class="dim"></div>
+
+  <div class="lp">
+    <div class="ltabs">
+      <div class="ltab">组件</div><div class="ltab">动效库</div><div class="ltab">我的</div><div class="ltab on">图层</div>
+    </div>
+    <div class="lhead"><span>画布 900 × 640</span><span>7 个元素</span></div>
+    <div class="tree">
+      <div class="row grp"><span class="caret">▾</span><span class="ic">▤</span><span class="nm">顶部导航栏</span><span class="badge">组合</span><span class="op">◉</span><span class="op">◌</span></div>
+      <div class="row sub"><span class="caret"></span><span class="ic">T</span><span class="nm">概览</span><span class="op">◉</span><span class="op">◌</span></div>
+      <div class="row sub sel"><span class="caret"></span><span class="ic">T</span><span class="nm">明细</span><span class="op">◉</span><span class="op">◌</span></div>
+      <div class="row sub"><span class="caret"></span><span class="ic">T</span><span class="nm">报表</span><span class="op">◉</span><span class="op">◌</span></div>
+      <div class="row sub mute"><span class="caret"></span><span class="ic">T</span><span class="nm">设置（已隐藏）</span><span class="op" style="color:#f5a524">◍</span><span class="op">◌</span></div>
+      <div class="row"><span class="caret"></span><span class="ic">▦</span><span class="nm">数据卡片</span><span class="op">◉</span><span class="op">◌</span></div>
+      <div class="row"><span class="caret"></span><span class="ic">▦</span><span class="nm">明细表格</span><span class="op">◉</span><span class="op" style="color:#8a93a3">▣</span></div>
+      <div class="row mute"><span class="caret"></span><span class="ic">＋</span><span class="nm">矩形 4</span><span class="op">◉</span><span class="op">◌</span></div>
+    </div>
+    <div class="lfoot"><span>拖动行可排序</span><span>／ 组合可折叠</span></div>
+    <div style="flex:1;border-top:1px solid #232a34;display:grid;place-items:center;color:#4d5563;font-size:10.5px;text-align:center;line-height:1.8;padding:10px">下面这半个面板<br>（画布尺寸 W/H）保持不变</div>
+  </div>
+
+  <div class="call" style="left:286px;top:120px;"><b>① 新标签页「图层」</b><br>不动现有三个标签（组件/动效库/我的），只在后面加一个。</div>
+  <div class="call" style="left:286px;top:250px;"><b>② 像文件夹的树</b><br>组合＝可折叠的一层；子元素缩进。列表最上面＝画布最上层（和设计工具一致）。</div>
+  <div class="call" style="left:286px;top:396px;"><b>③ 点一下即选中</b><br>左列表选中 ↔ 画布蓝框同步；双击改字；画布上点元素，列表也自动滚到它。</div>
+  <div class="call" style="left:286px;top:540px;"><b>④ 眼睛 / 锁</b><br>眼睛＝显示隐藏（不影响导出后的可见性，只是编辑时隐藏）；锁＝锁住不被拖动/缩放，仍可点选改属性。</div>
+  <div class="call" style="left:600px;top:120px;"><b>⑤ 拖动排序</b><br>上下拖行改层级（FR-7 原有条款）。本期允许拖进/拖出一层组合。</div>
+
+  <div class="mask">这块是 DSH 的<br>会话浮层，与本功能无关</div>
+
+  <div class="dot" style="left:210px;top:88px;">1</div>
+  <div class="dot" style="left:0px;top:206px;">2</div>
+  <div class="dot" style="left:0px;top:352px;">3</div>
+  <div class="dot" style="left:0px;top:496px;">4</div>
+  <div class="dot" style="left:584px;top:116px;">5</div>
+</div>
+<div class="legend">
+  <div class="it"><i>1</i><div><b>位置</b>：左栏新增第 4 个标签「图层」，壳（左列表/中画布/右属性）不变，加功能不改布局。</div></div>
+  <div class="it"><i>2</i><div><b>结构</b>：画布 → 元素 / 组合。组合来自 CR-04 的「合并为类目」，在这里显示成可折叠文件夹。</div></div>
+  <div class="it"><i>3</i><div><b>选中同步</b>：点行=选中，蓝色高亮；画布选中时列表自动定位；双击改字沿用 FR-19。</div></div>
+  <div class="it"><i>4</i><div><b>显示与锁定</b>：眼睛隐藏（编辑态）、锁住防误拖；都在行尾，不占额外空间。</div></div>
+  <div class="it"><i>5</i><div><b>排序</b>：拖动改层级，拖进组合即归组、拖出即还原；配合撤销。</div></div>
+  <div class="it"><i>＋</i><div><b>不做</b>：组里再套组、独立图层文件夹、跨画布共享图层。</div></div>
+</div>
+</body></html>

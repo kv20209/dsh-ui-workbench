@@ -1,0 +1,11 @@
+trigger "none"
+scroll 7
+state {"anim":"none","info":"has"}
+pet {
+  __err: 'TypeError: ((el.className && el.className.toString) || "").slice is not a function\n' +
+    '    at <anonymous>:1:476\n' +
+    '    at NodeList.forEach (<anonymous>)\n' +
+    '    at <anonymous>:1:62\n' +
+    '    at <anonymous>:1:643'
+}
+saved 49-app-p14-click-anim.png

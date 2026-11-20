@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8"><title>CR-06 三件补充 · 实施后界面</title>
+<style>
+  :root{--bg:#0e1014;--panel:#181b21;--panel2:#1d2129;--line:#2b313c;--text:#e8eaf0;--muted:#8a93a3;--dim:#646c7a;--accent:#4f7cff;--ok:#33c07a;--warn:#f5a524}
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:"Segoe UI","Microsoft YaHei",sans-serif;background:var(--bg);color:var(--text);font-size:12px}
+  .title{height:44px;display:flex;align-items:center;gap:10px;padding:0 18px;background:linear-gradient(90deg,#141922,#0e1116);border-bottom:1px solid #232a34}
+  .title b{font-size:13px}.title .tagx{font-size:10.5px;padding:2px 7px;border-radius:999px;border:1px solid #3a4351;color:#9aa4b5}
+  .title .sp{margin-left:auto;color:var(--dim);font-size:11px}
+  .wrap{position:relative;width:1302px;height:962px;overflow:hidden}
+  .base{position:absolute;left:0;top:0;width:1302px;height:962px;display:block}
+  .dim{position:absolute;inset:0;background:rgba(10,12,16,.5)}
+  .lp{position:absolute;left:8px;top:92px;width:262px;height:612px;display:flex;flex-direction:column;background:#181b21;border:1px solid #39414f;border-radius:12px;overflow:hidden;box-shadow:0 20px 46px rgba(0,0,0,.6)}
+  .ltabs{display:flex;gap:2px;padding:6px 6px 0;border-bottom:1px solid #2a313c}
+  .ltab{padding:7px 9px;font-size:11.5px;color:#8a93a3;border-radius:7px 7px 0 0}
+  .ltab.on{background:#2b3446;color:#dfe6ff;box-shadow:inset 0 0 0 1px #3b4a66;font-weight:600}
+  .lhead{display:flex;justify-content:space-between;padding:8px 10px;color:#646c7a;font-size:10.5px;border-bottom:1px solid #232a34}
+  .tree{padding:4px 0 4px;overflow:hidden}
+  .row{display:flex;align-items:center;gap:6px;height:25px;padding:0 8px;color:#c9d1e0;font-size:11.5px}
+  .row .caret{width:10px;color:#8a93a3;font-size:9px}
+  .row .ic{width:16px;height:16px;border-radius:4px;background:#242c3a;border:1px solid #333c49;display:grid;place-items:center;font-size:9px;color:#9fb0cc;flex:0 0 16px}
+  .row .nm{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .row .op{color:#5f6878;font-size:11px;width:13px;text-align:center}
+  .row.sel{background:#243154;box-shadow:inset 2px 0 0 #4f7cff;color:#eaf0ff}
+  .row.sub{padding-left:24px}
+  .row.sub2{padding-left:40px}
+  .row.mute{color:#5f6878}
+  .row.grp{font-weight:600;color:#dbe3f1}
+  .badge{font-size:9.5px;padding:1px 6px;border-radius:999px;background:#2b3a63;border:1px solid #47619c;color:#cfe0ff}
+  .b-jump{background:#12343a;border-color:#1f6b74;color:#8fe6ef}
+  .b-modal{background:#31245a;border-color:#5b46a8;color:#d9ccff}
+  .b-lock{background:#3a2c14;border-color:#7a5a1f;color:#f2c46b}
+  .lfoot{padding:7px 10px;border-top:1px solid #232a34;color:#646c7a;font-size:10.5px;display:flex;justify-content:space-between}
+  .dot{position:absolute;width:20px;height:20px;border-radius:50%;background:#4f7cff;color:#fff;font-size:11px;font-weight:700;display:grid;place-items:center;box-shadow:0 0 0 3px rgba(79,124,255,.25)}
+  .call{position:absolute;background:#1b2029;border:1px solid #39414f;border-radius:10px;box-shadow:0 16px 36px rgba(0,0,0,.55);padding:9px 11px;color:#c9d1e0;font-size:11.5px;line-height:1.65;max-width:268px}
+  .call b{color:#fff}
+  .mask{position:absolute;left:1072px;top:700px;width:222px;height:250px;background:#0f1218;border:1px dashed #2f3744;border-radius:10px;display:grid;place-items:center;text-align:center;color:#5f6878;font-size:10.5px;line-height:1.7;padding:10px}
+  /* 右栏替身 */
+  .rp{position:absolute;left:932px;top:58px;width:352px;overflow:hidden;background:#181b21;border:1px solid #39414f;border-radius:12px;box-shadow:0 22px 50px rgba(0,0,0,.65);padding:12px 13px;color:#c9d1e0}
+  .rp h4{font-size:12px;color:#eef2f9;font-weight:600;display:flex;align-items:center;gap:8px;margin-bottom:9px}
+  .rp h4 span{font-weight:400;color:#6f7a8c;font-size:10.5px}
+  .rp .kv{display:flex;align-items:center;gap:8px;margin:7px 0}
+  .rp .kv label{width:50px;color:#8a93a3;font-size:11px;flex:0 0 50px}
+  .rp .inp{height:26px;border-radius:7px;border:1px solid #333d4b;background:#12161d;color:#e8eaf0;font-size:11.5px;padding:0 8px;display:flex;align-items:center}
+  .rp .inp.sm{width:60px;justify-content:flex-end;flex:0 0 60px}
+  .rp .unit{color:#6f7a8c;font-size:10.5px}
+  .rp .sel{height:26px;border-radius:7px;border:1px solid #3a4b6d;background:#16233c;color:#cfe0ff;font-size:11.5px;padding:0 8px;display:flex;align-items:center;justify-content:space-between;flex:1}
+  .rp .note{color:#6f7a8c;font-size:10.5px;line-height:1.6;margin-top:7px}
+  .rp .hr{height:1px;background:#232a34;margin:11px -13px}
+  .rp .btn{height:26px;border-radius:7px;background:#2f5df0;color:#fff;font-size:11.5px;display:grid;place-items:center;padding:0 12px;font-weight:600}
+  .rp .btn.ghost{background:#1f2530;color:#c9d1e0;border:1px solid #39414f;font-weight:400}
+  .legend{height:196px;background:#0b0d11;border-top:1px solid #232a34;padding:12px 18px;display:flex;gap:22px;flex-wrap:wrap;align-content:flex-start}
+  .legend .it{display:flex;gap:8px;align-items:flex-start;width:calc(50% - 14px);color:#aeb7c6;font-size:11.5px;line-height:1.55;margin-bottom:2px}
+  .legend .it i{flex:0 0 18px;height:18px;border-radius:50%;background:#4f7cff;color:#fff;font-size:10.5px;font-style:normal;font-weight:700;display:grid;place-items:center;margin-top:1px}
+  .legend .it b{color:#e8eaf0}
+  .tag-new{font-size:9.5px;padding:1px 6px;border-radius:999px;background:#16351f;border:1px solid #2f6b3f;color:#8fe0a8}
+  .tag-owe{font-size:9.5px;padding:1px 6px;border-radius:999px;background:#3a2c14;border:1px solid #7a5a1f;color:#f2c46b}
+</style></head>
+<body>
+<div class="title">
+  <b>CR-06 三件补充 · 实施后界面标注稿</b>
+  <span class="tagx">动效时长可改 ／ 点击去向标注 ／ 页面·弹窗当文件夹 ／ 拖入拖出改归属</span>
+  <span class="sp">dsh-ui-studio v0.11.0 预览 · 1600×1000</span>
+</div>
+<div class="wrap">
+  <img class="base" src="shots/base-cr04.png">
+  <div class="dim"></div>
+
+  <div class="lp">
+    <div class="ltabs">
+      <div class="ltab">组件</div><div class="ltab">动效库</div><div class="ltab">我的</div><div class="ltab on">图层</div>
+    </div>
+    <div class="lhead"><span>首页 900 × 640</span><span>12 个元素</span></div>
+    <div class="tree">
+      <div class="row grp"><span class="caret">▾</span><span class="ic">▤</span><span class="nm">页面</span><span class="badge">2 张</span><span class="op">◉</span></div>
+      <div class="row sub grp"><span class="caret">▸</span><span class="ic">▣</span><span class="nm">首页</span><span class="badge">当前</span></div>
+      <div class="row sub2"><span class="caret">▸</span><span class="ic">▦</span><span class="nm">顶部导航栏</span><span class="badge">组合 · 5</span></div>
+      <div class="row sub2"><span class="caret"></span><span class="ic">T</span><span class="nm">概览</span><span class="badge b-jump">↗ 报表页</span></div>
+      <div class="row sub2 sel"><span class="caret"></span><span class="ic">T</span><span class="nm">明细</span><span class="badge b-jump">↗ 报表页</span></div>
+      <div class="row sub2"><span class="caret"></span><span class="ic">T</span><span class="nm">报表</span></div>
+      <div class="row sub2 mute"><span class="caret"></span><span class="ic">T</span><span class="nm">设置</span><span class="badge b-lock">🔒 锁定</span></div>
+      <div class="row sub grp"><span class="caret">▸</span><span class="ic">▣</span><span class="nm">报表页</span><span class="badge">元素 2</span></div>
+      <div class="row sub grp"><span class="caret">▾</span><span class="ic">▩</span><span class="nm">弹窗</span><span class="badge b-modal">1 个</span><span class="tag-new">新增</span></div>
+      <div class="row sub2 grp"><span class="caret">▸</span><span class="ic">▩</span><span class="nm">确认弹窗</span><span class="badge b-modal">覆盖层</span></div>
+      <div class="row sub2"><span class="caret"></span><span class="ic">T</span><span class="nm">确定要删除吗？</span></div>
+      <div class="row sub2"><span class="caret"></span><span class="ic">▭</span><span class="nm">按钮组</span><span class="badge">组合 · 2</span></div>
+      <div class="row grp"><span class="caret">▾</span><span class="ic">▫</span><span class="nm">未归属</span><span class="badge">1 个</span></div>
+      <div class="row sub mute"><span class="caret"></span><span class="ic">＋</span><span class="nm">矩形 4</span><span class="tag-new">可拖入任意组</span></div>
+    </div>
+    <div class="lfoot"><span>拖动 = 改层级 / 改归属</span><span>双击 = 改名</span></div>
+  </div>
+
+  <div class="rp">
+    <h4>明细 <span>文本 · 选中 1 个</span></h4>
+    <div class="kv"><label>点击行为</label><div class="sel">跳到画布「报表页」<span>▾</span></div></div>
+    <div class="kv"><label>打开方式</label><div class="sel">当前窗口切页<span>▾</span></div></div>
+    <div class="note">四选一之外新增「打开弹窗」；设了行为的元素，画布上仍显示 ↗ 小标记。</div>
+    <div class="hr"></div>
+    <h4>动效 <span>已应用 1 个 · 淡入上移</span></h4>
+    <div class="kv"><label>时长</label><div class="inp sm">600</div><span class="unit">ms</span><div class="btn ghost">预览</div></div>
+    <div class="kv"><label>延迟</label><div class="inp sm">0</div><span class="unit">ms</span></div>
+    <div class="kv"><label>循环</label><div class="inp sm">1</div><span class="unit">次</span></div>
+    <div class="kv"><label>缓动</label><div class="sel">缓出 ease-out<span>▾</span></div></div>
+    <div class="note">改完即时生效并写进导出参数（animDur / animDelay），不用重新选一遍动效。</div>
+    <div class="hr"></div>
+    <h4>归属 <span>可以换到别的组</span></h4>
+    <div class="kv"><label>当前属于</label><div class="sel">首页 / 顶部导航栏<span>▾</span></div></div>
+    <div class="note">下拉或直接拖行，可换到「报表页 / 确认弹窗 / 未归属」等任意容器。</div>
+  </div>
+
+  <div class="call" style="left:286px;top:112px;"><b>① 页面 / 弹窗也当文件夹 <span class="tag-new">新增</span></b><br>图层树多了「页面」「弹窗」两级容器，可展开折叠；一张页面、一个弹窗各自收自己的元素与组合，找东西不用翻画布。</div>
+  <div class="call" style="left:286px;top:284px;"><b>② 行尾标出去向 <span class="tag-owe">补 FR-17</span></b><br><span class="badge b-jump">↗ 报表页</span> 点了跳画布；<span class="badge b-modal">▩ 弹窗</span> 点了弹弹窗；没有徽标＝无行为；<span class="badge b-lock">🔒</span>＝锁定。</div>
+  <div class="call" style="left:286px;top:452px;"><b>③ 拖入拖出＝改归属 <span class="tag-owe">补 FR-7</span></b><br>把行拖到任意容器（页面 / 弹窗 / 组合 / 容器元素）里就归它，拖回「未归属」就脱离；最多两层（容器 → 元素），仍不做组里套组。</div>
+  <div class="call" style="left:600px;top:112px;"><b>④ 动效时长可改 <span class="tag-owe">补 FR-8</span></b><br>右栏动效区块直接填「时长 / 延迟 / 循环 / 缓动」，改完即时生效并写进导出；动效库里的每个预置也标默认时长。</div>
+  <div class="call" style="left:600px;top:300px;"><b>⑤ 点击行为真正可用 <span class="tag-owe">补 FR-17</span></b><br>无 / 跳到画布 / 打开网址 / 滚动到元素，外加「打开弹窗」；弹窗带遮罩，Esc 或点遮罩关闭，导出后同样生效。</div>
+
+  <div class="mask" style="left:932px;top:432px;width:362px;height:520px;background:#0c0f14;color:#5f6878;font-size:11px;line-height:1.9">右栏其余部分保持原样<br>（本次只改「点击行为 / 动效 / 归属」三块）<br><br>底下那块是 DSH 的会话浮层，与本功能无关</div>
+
+  <div class="dot" style="left:210px;top:88px;">1</div>
+  <div class="dot" style="left:0px;top:198px;">2</div>
+  <div class="dot" style="left:0px;top:344px;">3</div>
+  <div class="dot" style="left:914px;top:190px;">4</div>
+  <div class="dot" style="left:584px;top:296px;">5</div>
+</div>
+<div class="legend">
+  <div class="it"><i>1</i><div><b>动效时长</b>：FR-8 原文就写了「全部参数化（时长、延迟、方向、循环、缓动）」，现在界面只显示数字不可改 → 属补做欠账，不是新需求。</div></div>
+  <div class="it"><i>2</i><div><b>点击去向标注</b>：FR-17 的点击跳转整体没实现 → 补做；行尾徽标只是让「哪个元素能点、点了去哪」一眼可见。</div></div>
+  <div class="it"><i>3</i><div><b>弹窗</b>：基线里没有这个概念 → 真·新增。要写进 FR-1（画布级覆盖层）、FR-17（新增一种点击行为）、FR-16（导出产物含覆盖层）。</div></div>
+  <div class="it"><i>4</i><div><b>页面 / 弹窗当文件夹</b>：只改图层树的展示层级，不加标签页、不改壳；与 CR-05 是同一块，一起做。</div></div>
+  <div class="it"><i>5</i><div><b>拖入拖出</b>：把 CR-04/05 的「一层组合」放宽为「任意容器组」，上限仍是两层；拖错可 Ctrl+Z。</div></div>
+  <div class="it"><i>＋</i><div><b>验收三条</b>：改时长→预览速度真的变；点带 ↗/▩ 的元素→预览里真的跳页/弹窗；拖行→归属变、画布层级跟着变。</div></div>
+</div>
+</body></html>

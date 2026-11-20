@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8"><title>CR-06 增补 · 页面标签栏 + 弹窗</title>
+<style>
+  :root{--accent:#4f7cff}
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:"Segoe UI","Microsoft YaHei",sans-serif;background:#0b0d11;color:#e8eaf0;font-size:12px}
+  .title{height:44px;display:flex;align-items:center;gap:10px;padding:0 18px;background:linear-gradient(90deg,#141922,#0e1116);border-bottom:1px solid #232a34}
+  .title b{font-size:13px}.title .tagx{font-size:10.5px;padding:2px 7px;border-radius:999px;border:1px solid #3a4351;color:#9aa4b5}
+  .title .sp{margin-left:auto;color:#646c7a;font-size:11px}
+  .wrap{position:relative;width:1600px;height:1000px;overflow:hidden}
+  .base{position:absolute;left:0;top:0;width:1600px;height:1000px}
+  .dim{position:absolute;inset:0;background:rgba(8,10,14,.55)}
+  .call{position:absolute;z-index:9;background:#1b2029;border:1px solid #39414f;border-radius:10px;box-shadow:0 16px 36px rgba(0,0,0,.6);padding:9px 11px;color:#c9d1e0;font-size:11.5px;line-height:1.65;max-width:300px}
+  .call b{color:#fff}
+  .dot{position:absolute;z-index:10;width:20px;height:20px;border-radius:50%;background:var(--accent);color:#fff;font-size:11px;font-weight:700;display:grid;place-items:center;box-shadow:0 0 0 3px rgba(79,124,255,.25)}
+  /* 页面标签栏替身 */
+  .tabbar{position:absolute;z-index:6;left:292px;top:10px;width:968px;height:34px;display:flex;align-items:center;gap:4px;padding:0 4px;background:#181b21;border:1px solid #39414f;border-radius:9px;box-shadow:0 12px 28px rgba(0,0,0,.55)}
+  .tab{display:flex;align-items:center;gap:6px;height:26px;padding:0 9px;border-radius:7px;font-size:11.5px;color:#a9b2c2}
+  .tab.on{background:#2b3446;color:#eaf0ff;box-shadow:inset 0 0 0 1px #3b4a66;font-weight:600}
+  .tab .x{color:#6b7484;font-size:12px}
+  .tab.add{margin-left:2px;border:1px dashed #45505f;color:#9aa4b5}
+  .tabbar .hint{margin-left:auto;color:#5f6878;font-size:10.5px}
+  /* 弹窗替身 */
+  .shadow{position:absolute;z-index:3;left:280px;top:110px;width:980px;height:790px;background:rgba(6,8,12,.55)}
+  .modal{position:absolute;z-index:7;left:660px;top:392px;width:320px;border-radius:12px;background:#fff;color:#1c2430;box-shadow:0 28px 60px rgba(0,0,0,.55);overflow:hidden;border:1px solid #dfe4ec}
+  .modal .mt{height:38px;display:flex;align-items:center;justify-content:space-between;padding:0 13px;font-weight:600;font-size:13px;background:#f6f8fb;border-bottom:1px solid #e6eaf1}
+  .modal .mt span{color:#9aa4b5;font-size:12px}
+  .modal .mb{padding:14px 13px;font-size:12px;color:#4a5462;line-height:1.7}
+  .modal .mf{display:flex;justify-content:flex-end;gap:8px;padding:10px 13px 13px}
+  .modal .b{height:28px;padding:0 13px;border-radius:7px;font-size:12px;display:grid;place-items:center}
+  .modal .b.p{background:#2f5df0;color:#fff}
+  .modal .b.g{background:#eef1f6;color:#3d4655}
+  .legend{height:150px;background:#0b0d11;border-top:1px solid #232a34;padding:12px 18px;display:flex;gap:22px;flex-wrap:wrap;align-content:flex-start}
+  .legend .it{display:flex;gap:8px;align-items:flex-start;width:calc(50% - 12px);color:#aeb7c6;font-size:11.5px;line-height:1.6}
+  .legend .it i{flex:0 0 18px;height:18px;border-radius:50%;background:var(--accent);color:#fff;font-size:10.5px;font-style:normal;font-weight:700;display:grid;place-items:center;margin-top:1px}
+  .legend .it b{color:#e8eaf0}
+  .tag-new{font-size:9.5px;padding:1px 6px;border-radius:999px;background:#16351f;border:1px solid #2f6b3f;color:#8fe0a8}
+  .tag-owe{font-size:9.5px;padding:1px 6px;border-radius:999px;background:#3a2c14;border:1px solid #7a5a1f;color:#f2c46b}
+  .mask{position:absolute;left:1110px;top:700px;width:210px;height:250px;background:#0f1218;border:1px dashed #2f3744;border-radius:10px;display:grid;place-items:center;text-align:center;color:#5f6878;font-size:10.5px;line-height:1.7;padding:10px}
+</style></head>
+<body>
+<div class="title">
+  <b>CR-06 增补 · 页面标签栏（可新建页） + 弹窗（确认窗口）</b>
+  <span class="tagx">把「页面」变成浏览器式标签栏；弹窗＝挂在按钮上的小 UI</span>
+  <span class="sp">dsh-ui-studio v0.11.0 预览 · 1600×1000</span>
+</div>
+<div class="wrap">
+  <img class="base" src="shots/33-app-p5-exploded.png">
+  <div class="dim"></div>
+
+  <div class="tabbar">
+    <div class="tab on">首页 <span class="x">×</span></div>
+    <div class="tab">报表页 <span class="x">×</span></div>
+    <div class="tab add">＋ 新建页面</div>
+    <div class="hint">双击改名 · 拖动排序 · × 删除（可撤销）</div>
+  </div>
+
+  <div class="shadow"></div>
+  <div class="modal">
+    <div class="mt">确认删除？<span>×</span></div>
+    <div class="mb">删除后这张报表将不再显示，导出时也会去掉。<br>（弹窗自己的元素：标题 / 说明 / 按钮组）</div>
+    <div class="mf"><div class="b g">取消</div><div class="b p">确定</div></div>
+  </div>
+
+  <div class="call" style="left:292px;top:54px;"><b>① 页面标签栏 <span class="tag-owe">补 FR-1</span></b><br>原来只有一个很小的「+」，找不到；改成浏览器式一排标签：当前页高亮、<b>＋ 新建页面</b>、双击改名、× 删除、拖动排序。顶栏重排成一行：左边页面标签（原「插件版 + 预设」收进「尺寸」下拉），右边撤销/预览/导出不动。</div>
+  <div class="call" style="left:996px;top:392px;"><b>② 弹窗就是这个小 UI <span class="tag-new">新增</span></b><br>它有自己的一棵元素树（标题/说明/按钮组），盖在页面上、带半透明遮罩；Esc 或点遮罩关闭。在图层里和页面并列，各自一个文件夹。</div>
+  <div class="call" style="left:560px;top:600px;"><b>③ 怎么和按钮绑定 <span class="tag-new">新增</span></b><br>选中按钮 → 右栏「点击行为」选 <b>打开弹窗 → 确认删除</b>，画布上这个小按钮会出现 ▩ 标记；预览时点它就弹。</div>
+  <div class="call" style="left:1050px;top:640px;"><b>④ 与原「下载报表」按钮同款交互</b><br>只是演示：任何按钮/图片/文字都能挂弹窗，一个弹窗可被多个元素复用。</div>
+
+  <div class="mask">这块是 DSH 的会话浮层，与本功能无关</div>
+
+  <div class="dot" style="left:270px;top:14px;">1</div>
+  <div class="dot" style="left:944px;top:382px;">2</div>
+  <div class="dot" style="left:544px;top:592px;">3</div>
+  <div class="dot" style="left:1034px;top:640px;">4</div>
+</div>
+<div class="legend">
+  <div class="it"><i>1</i><div><b>页面标签栏</b>：确实已有切换页能力（顶栏那排小页签），但没名字没加号，等于藏起来了 → 改成「首页 / 报表页 / ＋新建页面」，验收点是「一眼看到「＋新建页面」，点一下真的多一页、且能改名/关掉」。</div></div>
+  <div class="it"><i>2</i><div><b>弹窗定义</b>：不是浏览器新窗口，是画布上盖的一层小界面（就是你说的确定窗口），有自己的元素、能在图层里单独归档。</div></div>
+  <div class="it"><i>3</i><div><b>绑定方式</b>：元素 → 点击行为 → 打开弹窗，选目标弹窗；一个弹窗可被多个按钮复用，删除弹窗前会提示哪些按钮还在用它。</div></div>
+  <div class="it"><i>4</i><div><b>导出</b>：弹窗写进同一个 index.html（覆盖层 + 显隐），点击真的弹；不新增文件、不依赖库。</div></div>
+</div>
+</body></html>

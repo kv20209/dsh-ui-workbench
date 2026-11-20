@@ -1,0 +1,5 @@
+﻿const fs=require('fs')
+let c=fs.readFileSync('client.js','utf8').replace(/\r\n/g,'\n')
+c=c.replace(`{ className: 'uis-left' },`,`{ className: 'uis-left', style: { width: pw.l + 'px' }, title: '拖动右边缘可调宽，双击边缘复位', onPointerDown: function (ev) { var r = ev.currentTarget.getBoundingClientRect(); if (ev.clientX > r.right - 7) dragPanel('l', ev) }, onDoubleClick: function (ev) { var r = ev.currentTarget.getBoundingClientRect(); if (ev.clientX > r.right - 7) resetPanel('l') } },`)
+fs.writeFileSync('client.js',c,'utf8')
+console.log(c.includes("width: pw.l + 'px'")?'left ok':'MISS')

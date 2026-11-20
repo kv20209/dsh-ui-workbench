@@ -1,0 +1,5 @@
+trigger "none"
+scroll 7
+state {"anim":"none","info":"has"}
+pet {"n":1,"chain":["path.[object SVGAnimatedStrin","DIV.uis-note"]}
+saved 49-app-p14-click-anim.png

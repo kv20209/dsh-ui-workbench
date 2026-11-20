@@ -1,0 +1,21 @@
+﻿import fs from 'node:fs'
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms))
+const list = await (await fetch('http://127.0.0.1:9422/json/list')).json()
+const t = list.find(x => x.url.indexOf('56118') >= 0) || list[0]
+const ws = new WebSocket(t.webSocketDebuggerUrl)
+await new Promise((res) => ws.addEventListener('open', res))
+let id = 0; const pending = new Map()
+ws.addEventListener('message', (e) => { const m = JSON.parse(e.data); if (m.id && pending.has(m.id)) { const p = pending.get(m.id); pending.delete(m.id); m.error ? p.rej(new Error(JSON.stringify(m.error))) : p.res(m.result) } })
+const send = (method, params = {}) => new Promise((res, rej) => { const mid = ++id; pending.set(mid, { res, rej }); ws.send(JSON.stringify({ id: mid, method, params })) })
+const ev = async (expression) => { const r = await send('Runtime.evaluate', { expression, returnByValue: true, awaitPromise: true }); if (r.exceptionDetails) return { __err: (r.exceptionDetails.exception || {}).description }; return r.result.value }
+await send('Page.enable'); await send('Runtime.enable')
+await send('Emulation.setDeviceMetricsOverride', { width: 1600, height: 1000, deviceScaleFactor: 1, mobile: false })
+await sleep(1200)
+console.log('vp', JSON.stringify(await ev(`[window.innerWidth, window.innerHeight]`)))
+console.log('panel', JSON.stringify(await ev(`(() => { const rb = document.querySelector('.uis-right'); const t = Array.from(rb.querySelectorAll('.uis-sect')).find(s => { const h = s.querySelector('h4'); return h && (h.textContent||'').indexOf('点击跳转') === 0 }); if (!t) return 'no-sect'; rb.scrollTop = Math.max(0, t.offsetTop - 260); return Math.round(t.getBoundingClientRect().top) })()`)))
+console.log('hide', JSON.stringify(await ev(`(() => { const out = []; document.querySelectorAll('body *').forEach(function (el) { if (el.closest && el.closest('.uis')) return; const cs = getComputedStyle(el); if (!/fixed|absolute/.test(cs.position)) return; if (!(parseInt(cs.zIndex, 10) >= 10)) return; const r = el.getBoundingClientRect(); if (r.width < 120 || r.height < 120) return; if (r.left < 1100 || r.top < 500) return; el.style.setProperty('display', 'none', 'important'); out.push(1) }); return out.length })()`)))
+await sleep(300)
+const s = await send('Page.captureScreenshot', { format: 'png' })
+fs.writeFileSync('shots/51-app-p15-shapes-link.png', Buffer.from(s.data, 'base64'))
+console.log('saved 51')
+ws.close(); process.exit(0)

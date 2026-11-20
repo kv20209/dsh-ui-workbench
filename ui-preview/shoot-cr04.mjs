@@ -1,0 +1,21 @@
+﻿import fs from "node:fs"
+const targets = await (await fetch("http://127.0.0.1:9412/json/list")).json()
+let t = targets.find((x) => x.type === "page")
+if (!t) { t = await (await fetch("http://127.0.0.1:9412/json/new?about:blank", { method: "PUT" })).json() }
+const ws = new WebSocket(t.webSocketDebuggerUrl)
+await new Promise((r) => ws.addEventListener("open", r))
+let id = 0; const pend = new Map()
+ws.addEventListener("message", (ev) => { const m = JSON.parse(ev.data); if (m.id && pend.has(m.id)) { pend.get(m.id)(m); pend.delete(m.id) } })
+const send = (method, params) => new Promise((res) => { const i = ++id; pend.set(i, res); ws.send(JSON.stringify({ id: i, method, params: params || {} })) })
+await send("Page.enable")
+await send("Emulation.setDeviceMetricsOverride", { width: 1302, height: 1134, deviceScaleFactor: 1, mobile: false })
+const url = "file:///C:/Users/Administrator/Documents/deepseek-harness/default-workspace/dsh-ui-studio/ui-preview/cr04-group.html"
+await send("Page.navigate", { url })
+await new Promise((r) => setTimeout(r, 1500))
+const met = await send("Page.getLayoutMetrics")
+const h = Math.ceil(met.result.cssContentSize.height)
+console.log("h", h)
+const shot = await send("Page.captureScreenshot", { format: "png", captureBeyondViewport: true, clip: { x: 0, y: 0, width: 1302, height: h, scale: 1 } })
+fs.writeFileSync("shots/34-cr04-group-plan.png", Buffer.from(shot.result.data, "base64"))
+console.log("saved shots/34-cr04-group-plan.png", h)
+ws.close()

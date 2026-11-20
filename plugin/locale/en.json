@@ -1,0 +1,9 @@
+{
+  "meta": {
+    "title": "UI studio",
+    "description": "Draw a UI shell and export a standalone HTML package that opens by double-click; minimal skeleton with the shell and tabs only."
+  },
+  "sidebar": {
+    "panel": "UI studio"
+  }
+}

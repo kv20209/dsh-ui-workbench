@@ -1,0 +1,9 @@
+{
+ "inline": "background: var(--elbg,#8fb0ff); left: 120px; top: 140px; width: 120px; height: 120px; border-radius: 50%;",
+ "br": "50%",
+ "bg": "rgb(143, 176, 255)",
+ "clip": "none",
+ "w": "120px",
+ "h": "120px",
+ "cls": "uis-el"
+}

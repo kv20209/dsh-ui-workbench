@@ -1,0 +1,12 @@
+palette {"total":21,"shapes":["round","oval","tri","trap","hex","pent","diamond","star","arrow","square","poly"]}
+addRound 1
+roundStyle {"br":"50%","w":91.199951171875,"h":91.20001220703125}
+addSquare 1
+squareStyle {"br":"0px","clip":"none"}
+addPoly 1
+polyStyle {"clip":"polygon(50% 0%, 93% 25%, 93% 75%, 50% 100%, 7% 75%, 7% 25%)","segs":["矩形","方形","圆形","椭圆","三角","梯形","六边形","五边形","菱形","五角星","箭头","自定义"],"sidesShown":true}
+selBtn 1
+linkPanel "[{\"txt\":\"无\",\"h\":19.5},{\"txt\":\"切画布\",\"h\":19.5},{\"txt\":\"开网址\",\"h\":19.5},{\"txt\":\"滚动到\",\"h\":19.5}]"
+grpSect "removed"
+saved 51-app-p15-shapes-link.png
+errs []

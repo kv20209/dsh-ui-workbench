@@ -1,0 +1,94 @@
+[
+  {
+    "name": "打开面板",
+    "ok": true
+  },
+  {
+    "name": "五个页签",
+    "ok": true,
+    "extra": "[\"预设\",\"组件\",\"动效库\",\"生成\",\"图层\"]"
+  },
+  {
+    "name": "AI 默认预填",
+    "ok": true,
+    "extra": "[\"url=http://127.0.0.1:11434/v1\",\"model=qwen2.5\",\"key=\"]"
+  },
+  {
+    "name": "加矩形元素",
+    "ok": true,
+    "extra": "10->11"
+  },
+  {
+    "name": "拖动元素",
+    "ok": true,
+    "extra": "56px,342px"
+  },
+  {
+    "name": "Ctrl+Z 撤销",
+    "ok": false,
+    "extra": "56px"
+  },
+  {
+    "name": "改颜色",
+    "ok": true,
+    "extra": "#4f7cff"
+  },
+  {
+    "name": "应用动效",
+    "ok": true,
+    "extra": "uis-fadeIn"
+  },
+  {
+    "name": "点击时才播（进入不播）",
+    "ok": false,
+    "extra": "uis-fadeIn"
+  },
+  {
+    "name": "图层行渲染",
+    "ok": true,
+    "extra": "rows=11"
+  },
+  {
+    "name": "多选建组",
+    "ok": true,
+    "extra": "groups=1"
+  },
+  {
+    "name": "Shift 追加 / Ctrl 移除 / 空白清空",
+    "ok": false,
+    "extra": "0,0,0,0"
+  },
+  {
+    "name": "新建画布页",
+    "ok": true,
+    "extra": "pagetabs=4"
+  },
+  {
+    "name": "预览进入 / Esc 退出",
+    "ok": true,
+    "extra": "on=true off=true"
+  },
+  {
+    "name": "导出弹窗出现",
+    "ok": true
+  },
+  {
+    "name": "导出执行",
+    "ok": true,
+    "extra": "导出为 HTML 包（单文件多页） | 双击 index.html 即可在浏览器打开；不联网、不依赖任何库。 | 导出目录 | 包含项 | preview.png 截图 | 规范.json | 说明.md | ✓ index.html | "
+  },
+  {
+    "name": "导出文件落盘",
+    "ok": true,
+    "extra": "56162B"
+  },
+  {
+    "name": "导出包含跳转/切页能力",
+    "ok": true
+  },
+  {
+    "name": "运行期无 JS 异常",
+    "ok": true,
+    "extra": "[]"
+  }
+]

@@ -1,0 +1,10 @@
+﻿node_modules/
+edge-shot-profile*/
+.edge-shot/
+_trash-*/
+shots/
+*.tgz
+tmp-*
+*.log
+archive/
+preview/

@@ -1,0 +1,921 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>UI 工作台 · 界面设计稿 v0.1</title>
+<style>
+  :root{
+    --bg:#121419;
+    --panel:#181b21;
+    --panel2:#1d2129;
+    --line:#282d36;
+    --line2:#333a45;
+    --text:#e8eaf0;
+    --muted:#8a93a3;
+    --dim:#646c7a;
+    --accent:#4f7cff;
+    --accent2:#7aa2ff;
+    --ok:#33c07a;
+    --warn:#f5a524;
+    --canvasbg:#eef0f4;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{height:100%}
+  body{
+    font-family:"Segoe UI","Microsoft YaHei","PingFang SC",sans-serif;
+    background:var(--bg);color:var(--text);
+    font-size:12px;overflow:hidden;
+    -webkit-font-smoothing:antialiased;
+  }
+  .app{height:100vh;display:flex;flex-direction:column}
+
+  /* ============ top bar ============ */
+  .topbar{
+    height:56px;flex:0 0 56px;display:flex;align-items:center;gap:18px;
+    padding:0 16px;background:var(--panel);border-bottom:1px solid var(--line);
+  }
+  .brand{display:flex;align-items:center;gap:10px;min-width:210px}
+  .logo{
+    width:26px;height:26px;border-radius:8px;
+    background:linear-gradient(135deg,#4f7cff,#8f6bff);
+    display:grid;place-items:center;font-size:13px;font-weight:700;color:#fff;
+  }
+  .brand h1{font-size:13px;font-weight:600;letter-spacing:.3px}
+  .brand .proj{font-size:11px;color:var(--dim);margin-left:2px}
+
+  .canvas-switch{display:flex;gap:4px;background:var(--panel2);padding:3px;border-radius:9px;border:1px solid var(--line)}
+  .canvas-switch button{
+    border:0;background:transparent;color:var(--muted);font-size:11px;
+    padding:6px 10px;border-radius:6px;cursor:default;font-family:inherit;white-space:nowrap;
+  }
+  .canvas-switch button.on{background:#2b3446;color:#dfe6ff;box-shadow:inset 0 0 0 1px #3b4a66}
+  .canvas-switch small{color:var(--dim);font-size:10px}
+
+  .top-right{margin-left:auto;display:flex;align-items:center;gap:8px}
+  .icon-btn{
+    width:30px;height:30px;border-radius:7px;border:1px solid transparent;
+    background:transparent;color:var(--muted);display:grid;place-items:center;font-size:13px;
+  }
+  .icon-btn:hover,.icon-btn.on{background:var(--panel2);color:var(--text);border-color:var(--line)}
+  .btn{
+    height:30px;padding:0 13px;border-radius:7px;border:1px solid var(--line2);
+    background:var(--panel2);color:var(--text);font-size:12px;font-family:inherit;
+    display:inline-flex;align-items:center;gap:6px;
+  }
+  .btn.primary{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:600}
+  .btn.ghost{background:transparent}
+  .switch{display:inline-flex;align-items:center;gap:7px;color:var(--muted);font-size:11px}
+  .switch .track{width:28px;height:16px;border-radius:9px;background:#2c323c;position:relative;border:1px solid var(--line2)}
+  .switch .track::after{content:"";position:absolute;width:12px;height:12px;border-radius:50%;background:#7d8595;top:1px;left:1px}
+  .switch.on .track{background:#2b4a8f;border-color:#3f66c4}
+  .switch.on .track::after{left:13px;background:#cfe0ff}
+  .page-tabs{display:flex;align-items:center;gap:6px;margin-left:4px}
+  .page-tabs button{
+    height:28px;padding:0 11px;border-radius:8px;border:1px solid var(--line2);
+    background:var(--panel2);color:var(--muted);font-size:11px;font-family:inherit;
+  }
+  .page-tabs button.on{background:#26314a;border-color:#4f7cff;color:#dce6fb}
+  .page-tabs button.add{padding:0 9px;font-size:14px;color:#8d97a8}
+
+  /* ============ body ============ */
+  .body{flex:1;display:flex;min-height:0}
+
+  /* ---- left ---- */
+  .left{
+    width:288px;flex:0 0 288px;background:var(--panel);border-right:1px solid var(--line);
+    display:flex;flex-direction:column;min-height:0;
+  }
+  .ltabs{display:flex;gap:2px;padding:10px 10px 0;border-bottom:1px solid var(--line)}
+  .ltabs button{
+    flex:1;border:0;background:transparent;color:var(--muted);font-family:inherit;font-size:12px;
+    padding:8px 0 10px;position:relative;border-radius:6px 6px 0 0;
+  }
+  .ltabs button.on{color:#fff;background:var(--panel2)}
+  .ltabs button.on::after{content:"";position:absolute;left:22%;right:22%;bottom:-1px;height:2px;background:var(--accent);border-radius:2px}
+  .lpanel{flex:1;overflow-y:auto;overflow-x:hidden;padding:12px;display:none;flex-direction:column;gap:10px}
+  .lpanel.on{display:flex}
+  .ly-page{display:flex;align-items:center;gap:8px;height:30px;padding:0 9px;border-radius:7px;background:#1b2230;font-size:12px;color:#cfd6e4}
+  .ly-page i{margin-left:auto;font-size:11px;color:#69718a;font-style:normal}
+  .ly-page.other{background:#171d28;color:#9aa4b6}
+  .ly-row{display:flex;align-items:center;gap:7px;height:24px;padding:0 7px;border-radius:6px;font-size:12px;color:#9aa4b6}
+  .ly-row.on{background:#25314a;color:#e7eaf2}
+  .ly-row.msel{background:#1d2a44;color:#cfe0ff}
+  .ly-row.hide{opacity:.45}
+  .ly-row.kid{padding-left:24px;font-size:11px;color:#8c96a8}
+  .ly-ico{width:8px;height:8px;border-radius:2px;background:#4f7cff;flex:0 0 auto}
+  .ly-row.kid .ly-ico{width:4px;height:4px;border-radius:50%;background:#7d8798}
+  .ly-name{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .ly-act{font-style:normal;font-size:10px;color:#5d6679}
+  .ly-sub{margin-top:6px;font-size:11px;color:#69718a;padding:0 2px}
+  .ly-note{font-size:11px;line-height:1.6;color:#5d6679;background:#171d28;border-radius:7px;padding:8px 9px;margin-top:4px}
+  .sec-title{font-size:11px;color:var(--dim);letter-spacing:.6px;display:flex;align-items:center;justify-content:space-between}
+  .sec-title b{color:var(--muted);font-weight:500;letter-spacing:0}
+
+  .comp-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  .comp{
+    background:var(--panel2);border:1px solid var(--line);border-radius:9px;
+    padding:12px 8px 9px;display:flex;flex-direction:column;align-items:center;gap:7px;
+    color:#aeb6c4;font-size:11px;
+  }
+  .comp:hover{border-color:#3d4655;background:#212633}
+  .comp.on{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent) inset;background:#1c2333}
+  .comp .glyph{
+    width:38px;height:28px;border-radius:4px;border:1.4px solid #6d7688;display:grid;place-items:center;
+  }
+  .comp .g-rect{background:#39404e}
+  .comp .g-text{font-size:13px;color:#8e97a8;border:0}
+  .comp .g-img{border-style:dashed;position:relative}
+  .comp .g-img::after{content:"";position:absolute;width:12px;height:12px;border-radius:50%;background:#4a5262}
+  .comp .g-btn{border-radius:9px;background:#2f4f9e;border-color:#4a6fc4}
+  .comp .g-cont{border-style:dashed;background:#2a303c}
+  .comp .g-slot{border:1.4px dashed #f5a524;background:rgba(245,165,36,.08);position:relative}
+  .comp .g-slot::after{content:"槽";position:absolute;font-size:8px;color:#f5a524}
+  .comp .g-circle{border-radius:50%;width:26px;height:26px;background:#39404e;border-color:#39404e}
+  .comp .g-oval{border-radius:50%;height:22px;background:#39404e;border-color:#39404e}
+  .comp .g-tri{clip-path:polygon(50% 0,100% 100%,0 100%);background:#39404e;border:0}
+  .comp .g-trap{clip-path:polygon(22% 0,78% 0,100% 100%,0 100%);background:#39404e;border:0}
+  .comp .g-poly{clip-path:polygon(25% 0,75% 0,100% 50%,75% 100%,25% 100%,0 50%);background:#39404e;border:0}
+  .comp .g-arrow{clip-path:polygon(0 35%,55% 35%,55% 10%,100% 50%,55% 90%,55% 65%,0 65%);background:#39404e;border:0}
+  .comp-grid.s3{grid-template-columns:repeat(3,1fr);gap:6px}
+  .comp-grid.s3 .comp{height:58px;font-size:11px;gap:4px}
+  .comp-grid.s3 .glyph{width:26px;height:18px}
+  .comp-sub{font-style:normal;font-size:10px;color:#5d6679;margin-top:-1px}
+  .glyph.g-search{display:flex;align-items:center;justify-content:center;font-size:15px;color:#c9d3e3;border:1px solid #4a5364;border-radius:12px;background:#222834}
+  .glyph.g-menu{display:flex;align-items:center;justify-content:center;font-size:13px;color:#fff;border:0;border-radius:6px;background:#2f5df0}
+  .comp .g-penta{clip-path:polygon(50% 0,100% 38%,82% 100%,18% 100%,0 38%);background:#39404e;border:0}
+  .comp .g-diamond{clip-path:polygon(50% 0,100% 50%,50% 100%,0 50%);background:#39404e;border:0}
+  .comp .g-star{clip-path:polygon(50% 0,61% 35%,98% 35%,68% 57%,79% 91%,50% 70%,21% 91%,32% 57%,2% 35%,39% 35%);background:#39404e;border:0}
+
+  .search{
+    height:30px;border-radius:7px;border:1px solid var(--line2);background:var(--panel2);
+    display:flex;align-items:center;gap:7px;padding:0 9px;color:var(--dim);font-size:11px;
+  }
+  .chips{display:flex;flex-wrap:wrap;gap:6px}
+  .chip{
+    padding:5px 9px;border-radius:999px;background:var(--panel2);border:1px solid var(--line2);
+    color:#a9b2c1;font-size:11px;display:inline-flex;align-items:center;gap:5px;white-space:nowrap;
+  }
+  .chip .star{color:var(--warn);font-size:10px}
+  .anim-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  .anim-card{
+    background:var(--panel2);border:1px solid var(--line);border-radius:8px;overflow:hidden;
+  }
+  .anim-card:hover{border-color:#3d4655}
+  .anim-card.on{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent) inset}
+  .thumb{height:46px;position:relative;overflow:hidden;background:radial-gradient(120% 120% at 20% 0%,#2a3550,#191d26)}
+  .thumb i{
+    position:absolute;left:50%;top:50%;width:34px;height:20px;margin:-10px 0 0 -17px;border-radius:5px;
+    background:linear-gradient(135deg,#6c8dff,#9a7bff);
+  }
+  .anim-card .nm{padding:5px 7px 6px;font-size:11px;color:#c3cad6;display:flex;justify-content:space-between;align-items:center}
+  .anim-card .nm span{color:var(--dim);font-size:10px}
+  .cat-head{display:flex;align-items:center;justify-content:space-between;padding:2px 0;color:#b9c1cf;font-size:11.5px}
+  .cat-head a{color:var(--accent2);font-size:11px;text-decoration:none}
+  .cat-head.fold{color:var(--muted);border-top:1px dashed var(--line2);padding-top:9px}
+
+  .mine-row{
+    display:flex;align-items:center;justify-content:space-between;gap:8px;
+    padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--panel2);
+  }
+  .mine-row .t{font-size:11.5px;color:#cfd6e2}
+  .mine-row .s{font-size:10.5px;color:var(--dim);margin-top:2px}
+
+  /* ---- stage ---- */
+  .stage{
+    flex:1;min-width:0;position:relative;display:flex;flex-direction:column;
+    background:radial-gradient(80% 60% at 50% 0%,#1b1f28,#101216 70%);
+  }
+  .stage-toolbar{height:38px;display:flex;align-items:center;gap:10px;padding:0 14px;color:var(--dim);font-size:11px}
+  .stage-toolbar .dot{width:6px;height:6px;border-radius:50%;background:var(--ok);display:inline-block;margin-right:5px}
+  .stage-scroll{flex:1;overflow:hidden;display:grid;place-items:center;position:relative;padding:28px 0 52px}
+  .canvas-shell{position:relative}
+  .canvas{
+    width:900px;height:640px;background:#fff;border-radius:12px;
+    box-shadow:0 18px 50px rgba(0,0,0,.5),0 0 0 1px rgba(255,255,255,.06);
+    position:relative;overflow:hidden;color:#1b2130;
+  }
+  .ruler{
+    position:absolute;height:18px;left:0;right:0;top:-18px;
+    background:repeating-linear-gradient(90deg,#2a2f39 0 1px,transparent 1px 20px);
+    opacity:.55;
+  }
+
+  /* ---- the designed shell ---- */
+  .sh{position:absolute;inset:0;display:flex;flex-direction:column;font-family:"Segoe UI","Microsoft YaHei",sans-serif}
+  .sh-head{
+    height:64px;flex:0 0 64px;display:flex;align-items:center;gap:14px;padding:0 20px;
+    background:linear-gradient(90deg,#1f3b8f,#2f5fd0 55%,#3f74e8);
+    color:#fff;position:relative;
+  }
+  .sh-head .grip{width:16px;height:22px;opacity:.75}
+  .sh-head .grip span{display:block;height:2px;background:#fff;border-radius:2px;margin:3px 0;opacity:.85}
+  .sh-logo{width:26px;height:26px;border-radius:7px;background:rgba(255,255,255,.18);display:grid;place-items:center;font-weight:700;font-size:12px}
+  .sh-head h2{font-size:15px;font-weight:600;letter-spacing:.4px}
+  .sh-nav{display:flex;gap:16px;margin-left:8px;font-size:12px;opacity:.86}
+  .sh-nav b{font-weight:500;opacity:1;border-bottom:2px solid #fff;padding-bottom:4px}
+  .sh-right{margin-left:auto;display:flex;align-items:center;gap:12px;flex:0 0 auto}
+  .sh-search{
+    width:170px;height:30px;border-radius:15px;background:rgba(255,255,255,.16);
+    display:flex;align-items:center;padding:0 11px;font-size:11.5px;color:rgba(255,255,255,.8);gap:6px;
+  }
+  .sh-avatar{width:30px;height:30px;border-radius:50%;background:linear-gradient(135deg,#ffd479,#f5a524);color:#5b3d00;display:grid;place-items:center;font-size:11px;font-weight:700}
+  .sh-body{flex:1;display:flex;min-height:0;background:#f6f8fc;position:relative;z-index:2}
+  .sh-side{width:172px;flex:0 0 172px;background:#fff;border-right:1px solid #e8ecf4;padding:14px 10px;display:flex;flex-direction:column;gap:4px}
+  .sh-side .it{height:34px;border-radius:8px;display:flex;align-items:center;gap:9px;padding:0 10px;color:#5b6478;font-size:12px}
+  .sh-side .it i{width:14px;height:14px;border-radius:4px;background:#d8dfec;display:block}
+  .sh-side .it.on{background:#eaf0ff;color:#2f5fd0;font-weight:600}
+  .sh-side .it.on i{background:#4f7cff}
+  .sh-main{flex:1;padding:16px 18px 14px;display:flex;flex-direction:column;gap:12px;min-width:0;overflow:hidden}
+  .sh-title{display:flex;align-items:baseline;gap:10px}
+  .sh-title h3{font-size:16px;color:#1b2130}
+  .sh-title span{font-size:11.5px;color:#8b95a8}
+  .cards{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+  .c{
+    background:#fff;border:1px solid #e6ebf4;border-radius:10px;padding:13px 14px;
+    box-shadow:0 1px 2px rgba(24,39,75,.04);
+  }
+  .c .k{font-size:11.5px;color:#8b95a8}
+  .c .v{font-size:21px;font-weight:650;color:#1b2130;margin-top:5px;letter-spacing:.3px}
+  .c .d{font-size:10.5px;color:#33a06b;margin-top:5px}
+  .c .d.bad{color:#d9534f}
+  .panel-row{display:flex;gap:12px;min-height:0}
+  .chart{
+    flex:1.5;background:#fff;border:1px solid #e6ebf4;border-radius:10px;padding:12px 14px;
+    position:relative;overflow:hidden;
+  }
+  .chart .k{font-size:11.5px;color:#8b95a8}
+  .bars{display:flex;align-items:flex-end;gap:9px;height:96px;margin-top:10px}
+  .bars b{flex:1;border-radius:5px 5px 2px 2px;background:linear-gradient(180deg,#6f95ff,#4f7cff);opacity:.9}
+  .legend{position:absolute;right:14px;top:12px;display:flex;gap:10px;font-size:10.5px;color:#98a2b3}
+  .legend em{width:7px;height:7px;border-radius:2px;display:inline-block;margin-right:4px}
+  .slotbox{
+    flex:1;border:1.5px dashed #f0a63a;background:rgba(245,165,36,.06);border-radius:10px;
+    display:grid;place-items:center;color:#b07818;font-size:11.5px;text-align:center;padding:10px;
+  }
+  .slotbox small{display:block;color:#c39a55;font-size:10.5px;margin-top:3px}
+  .table{
+    background:#fff;border:1px solid #e6ebf4;border-radius:10px;padding:10px 14px 6px;
+  }
+  .table .k{font-size:11.5px;color:#8b95a8;margin-bottom:6px}
+  .tr{display:grid;grid-template-columns:2.2fr 1fr 1fr .8fr;gap:8px;padding:8px 0;border-top:1px solid #f1f4fa;font-size:11.5px;color:#3d4658;align-items:center}
+  .tr.h{color:#98a2b3;border-top:0;font-size:11px}
+  .pill{display:inline-block;padding:2px 8px;border-radius:999px;background:#eaf0ff;color:#2f5fd0;font-size:10.5px}
+  .pill.g{background:#e9f7f0;color:#2f8f63}
+  .sh-btn{
+    height:34px;padding:0 16px;border-radius:8px;background:#2f5fd0;color:#fff;font-size:12px;
+    display:inline-flex;align-items:center;gap:6px;border:0;
+  }
+
+  /* selection overlay */
+  .sel{position:absolute;left:796px;top:590px;width:86px;height:34px;outline:1.5px solid #4f7cff;outline-offset:0}
+  .sel .h{position:absolute;width:7px;height:7px;background:#fff;border:1.5px solid #4f7cff;border-radius:1px}
+  .sel .h1{left:-4px;top:-4px}.sel .h2{right:-4px;top:-4px}.sel .h3{left:-4px;bottom:-4px}.sel .h4{right:-4px;bottom:-4px}
+  .sel .h5{left:50%;top:-4px;margin-left:-4px}.sel .h6{left:50%;bottom:-4px;margin-left:-4px}
+  .sel .h7{top:50%;left:-4px;margin-top:-4px}.sel .h8{top:50%;right:-4px;margin-top:-4px}
+  .sel-tag{
+    position:absolute;left:600px;top:598px;background:#4f7cff;color:#fff;font-size:10.5px;
+    padding:2px 6px;border-radius:4px;white-space:nowrap;
+  }
+  .guide-v{position:absolute;left:788px;top:64px;bottom:20px;width:1px;background:rgba(255,80,180,.75)}
+  .guide-v::after{content:"对齐";position:absolute;top:6px;left:4px;font-size:9.5px;color:#ff50b4;white-space:nowrap}
+  .handle-badge{
+    position:absolute;left:50px;top:45px;font-size:10px;color:#4b3aad;background:rgba(255,255,255,.93);
+    border:1px dashed rgba(122,92,240,.7);border-radius:5px;padding:2px 6px;white-space:nowrap;
+  }
+  .zoom-badge{
+    position:absolute;right:0;bottom:-40px;background:rgba(20,23,30,.86);border:1px solid var(--line2);
+    color:#a9b2c1;font-size:11px;border-radius:7px;padding:5px 9px;display:flex;gap:10px;align-items:center;
+  }
+  .sel,.sel-tag,.guide-v,.guide-h,.handle-badge,.zoom-badge{z-index:6}
+
+  /* ---- right ---- */
+  .right{
+    width:336px;flex:0 0 336px;background:var(--panel);border-left:1px solid var(--line);
+    display:flex;flex-direction:column;min-height:0;
+  }
+  .rhead{height:42px;flex:0 0 42px;display:flex;align-items:center;gap:8px;padding:0 14px;border-bottom:1px solid var(--line);font-size:12px;color:#cfd6e2}
+  .rhead .tag{margin-left:auto;font-size:10.5px;color:var(--dim)}
+  .rbody{flex:1;overflow-y:auto;overflow-x:hidden;padding:0 0 20px}
+  .sect{border-bottom:1px solid var(--line);padding:12px 14px}
+  .sect h4{font-size:11px;color:var(--dim);letter-spacing:.7px;margin-bottom:10px;display:flex;justify-content:space-between}
+  .sect h4 span{color:#3f4756;flex:0 0 auto;white-space:nowrap}
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  .fld{display:flex;align-items:center;background:var(--panel2);border:1px solid var(--line2);border-radius:7px;height:30px;padding:0 8px;gap:6px}
+  .fld label{color:var(--dim);font-size:10.5px;flex:0 0 auto;min-width:12px;white-space:nowrap}
+  .fld b{font-size:11.5px;color:#dfe5ef;font-weight:500}
+  .pill-tabs{display:flex;gap:3px;background:var(--panel2);padding:3px;border-radius:8px;border:1px solid var(--line)}
+  .pill-tabs button{flex:1;border:0;background:transparent;color:var(--muted);font-size:11px;font-family:inherit;padding:5px 0;border-radius:6px}
+  .pill-tabs button.on{background:#2b3446;color:#e5ebfa}
+  .color-row{display:flex;align-items:center;gap:8px;margin-top:10px}
+  .sw{width:30px;height:30px;border-radius:7px;background:#2f5fd0;border:1px solid #3f66c4;flex:0 0 30px}
+  .hex{flex:1;height:30px;border-radius:7px;background:var(--panel2);border:1px solid var(--line2);display:flex;align-items:center;padding:0 9px;font-size:11.5px;color:#a8e6c8;font-family:Consolas,monospace}
+  .iconbtn{width:30px;height:30px;border-radius:7px;background:var(--panel2);border:1px solid var(--line2);display:grid;place-items:center;color:#a9b2c1;font-size:12px}
+  .swatches{display:grid;grid-template-columns:repeat(10,1fr);gap:5px;margin-top:10px}
+  .swatches i{aspect-ratio:1;border-radius:4px;border:1px solid rgba(255,255,255,.08);display:block}
+  .swatches i.on{outline:2px solid #fff;outline-offset:1px}
+  .theme-row{display:flex;gap:6px;margin-top:10px;flex-wrap:wrap}
+  .theme-chip{display:flex;align-items:center;gap:6px;background:var(--panel2);border:1px solid var(--line2);border-radius:999px;padding:4px 9px 4px 4px;font-size:10.5px;color:#b9c1cf}
+  .theme-chip em{width:16px;height:16px;border-radius:50%;display:block}
+  .grad-editor{display:none}
+  body[data-view="gradient"] .grad-editor{display:block}
+  body[data-view="gradient"] .rbody .sect:first-child{display:none}
+  body[data-view="interaction"] .rbody .sect:nth-child(1),
+  body[data-view="interaction"] .rbody .sect:nth-child(2),
+  body[data-view="interaction"] .rbody .sect:nth-child(4),
+  body[data-view="interaction"] .rbody .sect:nth-child(6),
+  body[data-view="interaction"] .rbody .sect:nth-child(8){display:none}
+  body[data-view="main"] .rbody .sect:nth-child(3),
+  body[data-view="main"] .rbody .sect:nth-child(5),
+  body[data-view="main"] .rbody .sect:nth-child(8){display:none}
+
+  /* FR-18 背景特效 */
+  .bgfx-head{display:none}
+  body[data-view="bgfx"] .rhead{display:none}
+  body[data-view="bgfx"] .bgfx-head{display:flex}
+  body[data-view="bgfx"] .rbody .sect:nth-child(-n+7){display:none}
+  .fx-grid{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-top:9px}
+  .fx-tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:9px}
+  .fx-tabs button{background:var(--panel2);border:1px solid var(--line2);border-radius:6px;
+    padding:5px 2px;font-size:10.5px;color:#b9c1cf;white-space:nowrap;cursor:pointer}
+  .fx-tabs button.on{border-color:#4f7cff;background:rgba(79,124,255,.14);color:#e8eefc}
+  .fx-p{display:flex;align-items:center;gap:7px;background:var(--panel2);border:1px solid var(--line2);
+    border-radius:7px;padding:5px 7px;font-size:11px;color:#b9c1cf;cursor:pointer;text-align:left}
+  .fx-p i{width:22px;height:22px;border-radius:5px;flex:0 0 auto;border:1px solid #2a3242;
+    background:radial-gradient(circle at 30% 32%,#7aa2ff 1.6px,transparent 2.2px),
+      radial-gradient(circle at 68% 62%,#7aa2ff 1.2px,transparent 1.8px),
+      radial-gradient(circle at 46% 80%,#9db6ff 1px,transparent 1.6px),#161c26}
+  .fx-p.on{border-color:#4f7cff;background:rgba(79,124,255,.13);color:#e8eefc}
+  .fx-p.on i{border-color:#4f7cff}
+  .fx-p.off{opacity:.45}
+  .fx-row{display:flex;align-items:center;gap:8px;margin-top:8px;font-size:11px;color:#b9c1cf}
+  .fx-row b{margin-left:auto;color:#e8eefc;font-weight:600}
+  .fx-bar{height:4px;border-radius:2px;background:#2a3242;flex:1;max-width:88px;position:relative}
+  .fx-bar i{position:absolute;left:0;top:0;bottom:0;border-radius:2px;background:#4f7cff}
+  .fx-toggle{display:flex;align-items:center;gap:7px;background:var(--panel2);border:1px solid var(--line2);
+    border-radius:7px;padding:6px 9px;font-size:11px;color:#b9c1cf;flex:1}
+  .fx-toggle em{margin-left:auto;width:26px;height:14px;border-radius:7px;background:#2a3242;position:relative}
+  .fx-toggle em::after{content:"";position:absolute;left:2px;top:2px;width:10px;height:10px;border-radius:50%;background:#8b93a4}
+  .fx-toggle.on em{background:#4f7cff}
+  .fx-toggle.on em::after{left:14px;background:#fff}
+  .fx-layer{display:none;position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:1}
+  body[data-view="bgfx"] .fx-layer{display:block}
+  body[data-view="bgfx"] .sh{background:#f6f8fc}
+  body[data-view="bgfx"] .sh-body{background:transparent}
+  .fx-layer i{position:absolute;border-radius:50%;background:#3f6fe0;opacity:.6;
+    box-shadow:0 0 7px rgba(63,111,224,.55);animation:uisfx 7s ease-in-out infinite}
+  .fx-layer b{position:absolute;border-radius:50%;background:radial-gradient(circle,rgba(79,124,255,.35),rgba(79,124,255,0) 70%);
+    filter:blur(2px);animation:uisfx 11s ease-in-out infinite}
+  @keyframes uisfx{0%,100%{transform:translate3d(0,0,0);opacity:.45}50%{transform:translate3d(7px,-16px,0);opacity:.92}}
+  .grad-preview{height:34px;border-radius:7px;margin-top:10px;border:1px solid var(--line2);
+    background:linear-gradient(135deg,#4f7cff,#8f6bff)}
+  .stop{display:flex;align-items:center;gap:7px;margin-top:7px;font-size:11px;color:#b9c1cf}
+  .stop em{width:20px;height:20px;border-radius:5px;display:block;border:1px solid rgba(255,255,255,.15)}
+  .stop .sp2{margin-left:auto;color:var(--dim);font-family:Consolas,monospace;font-size:10.5px}
+  .stop-bar{position:relative;height:8px;border-radius:4px;margin-top:12px;background:linear-gradient(90deg,#4f7cff,#8f6bff)}
+  .stop-bar i{position:absolute;top:-4px;width:10px;height:16px;border-radius:3px;background:#fff;border:1px solid #4f7cff;transform:translateX(-5px)}
+  .add-stop{height:28px;border-radius:7px;border:1px dashed #3c4a63;background:transparent;color:#8aa4d8;font-size:11px;font-family:inherit;width:100%;margin-top:10px}
+  .shape-row{display:grid;grid-template-columns:repeat(3,1fr);gap:5px}
+  .shape-row button{height:30px;border-radius:7px;border:1px solid var(--line2);background:var(--panel2);color:var(--muted);font-size:11px;font-family:inherit;cursor:pointer}
+  .shape-row button.on{border-color:var(--accent);background:#1c2333;color:#dfe6ff}
+  .seg{display:grid;grid-template-columns:repeat(4,1fr);gap:4px}
+  .seg button{height:28px;border-radius:6px;border:1px solid var(--line2);background:var(--panel2);color:var(--muted);font-size:10.5px;font-family:inherit;cursor:pointer;padding:0 2px}
+  .seg button.on{border-color:var(--accent);background:#1c2333;color:#dfe6ff}
+  .jump-mark{position:absolute;left:872px;top:580px;width:16px;height:16px;border-radius:4px;background:#4f7cff;color:#fff;font-size:10px;line-height:13px;text-align:center;border:1.5px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.25)}
+  .state-row{display:grid;grid-template-columns:repeat(4,1fr);gap:5px}  .state-row button{
+    height:36px;border-radius:7px;border:1px solid var(--line2);background:var(--panel2);
+    color:var(--muted);font-size:11px;font-family:inherit;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;
+  }
+  .state-row button i{width:16px;height:7px;border-radius:2px;background:#4f7cff;display:block}
+  .state-row button.on{border-color:var(--accent);background:#1c2333;color:#dfe6ff}
+  .hint{font-size:10.5px;color:var(--dim);margin-top:8px;line-height:1.6}
+  .anim-item{display:flex;align-items:center;gap:9px;padding:8px;border:1px solid var(--line2);border-radius:8px;background:var(--panel2);margin-bottom:7px}
+  .anim-item .tagx{font-size:9.5px;color:#9fb4e8;background:#243248;border-radius:4px;padding:2px 5px}
+  .anim-item .nmx{font-size:11.5px;color:#d5dbe6}
+  .anim-item .px{margin-left:auto;font-size:10px;color:var(--dim);font-family:Consolas,monospace}
+  .add-anim{height:32px;border-radius:8px;border:1px dashed #3c4a63;background:transparent;color:#8aa4d8;font-size:11.5px;font-family:inherit;width:100%}
+
+  /* ---- status ---- */
+  .status{
+    height:30px;flex:0 0 30px;display:flex;align-items:center;gap:16px;padding:0 14px;
+    background:var(--panel);border-top:1px solid var(--line);color:var(--dim);font-size:11px;
+  }
+  .status .s-ok{color:#5fbf8d}
+  .status .sp{margin-left:auto;display:flex;gap:14px}
+
+  /* ---- export modal ---- */
+  .mask{
+    position:fixed;inset:0;background:rgba(8,10,14,.62);display:none;
+    place-items:center;z-index:50;backdrop-filter:blur(2px);
+  }
+  .modal{
+    width:430px;background:var(--panel);border:1px solid var(--line2);border-radius:14px;
+    box-shadow:0 30px 80px rgba(0,0,0,.6);overflow:hidden;
+  }
+  .modal .mh{padding:16px 18px 12px;border-bottom:1px solid var(--line)}
+  .modal .mh h3{font-size:14px;font-weight:600}
+  .modal .mh p{font-size:11px;color:var(--muted);margin-top:5px}
+  .modal .mb{padding:14px 18px}
+  .out-list{display:flex;flex-direction:column;gap:8px}
+  .out{display:flex;align-items:center;gap:9px;font-size:11.5px;color:#c2c9d6}
+  .out .ck{width:15px;height:15px;border-radius:5px;background:#1d4635;color:#4fd08c;display:grid;place-items:center;font-size:9px}
+  .out small{margin-left:auto;color:var(--dim);font-size:10.5px}
+  .path{
+    margin-top:14px;height:32px;border-radius:8px;background:var(--panel2);border:1px solid var(--line2);
+    display:flex;align-items:center;padding:0 10px;font-size:11px;color:#a9b2c1;font-family:Consolas,monospace;
+  }
+  .check{
+    margin-top:12px;padding:9px 11px;border-radius:8px;background:rgba(245,165,36,.07);
+    border:1px solid rgba(245,165,36,.28);color:#e8c07a;font-size:11px;line-height:1.6;
+  }
+  .modal .mf{display:flex;justify-content:flex-end;gap:8px;padding:12px 18px 16px}
+
+  body[data-view="export"] .mask{display:grid}
+
+  .ly-bar{display:flex;gap:6px;padding:10px 12px 2px}
+  .ly-bar button{flex:1;height:26px;border-radius:7px;border:1px solid #2a3242;background:#1b2230;color:#cfd6e4;font-size:11px;font-family:inherit}
+  .ctx-menu{position:fixed;display:none;z-index:30;min-width:214px;background:#1b2230;border:1px solid #2c3547;border-radius:10px;padding:6px;box-shadow:0 18px 40px rgba(0,0,0,.55)}
+  body.ctx-open .ctx-menu{display:block}
+  .ctx-menu .mt{font-size:10px;color:#5d6679;padding:2px 9px 4px}
+  .ctx-menu .mi{height:26px;display:flex;align-items:center;justify-content:space-between;padding:0 9px;border-radius:6px;font-size:12px;color:#cfd6e4}
+  .ctx-menu .mi em{font-style:normal;font-size:11px;color:#69718a}
+  .ctx-menu .mi:hover{background:#25314a;color:#fff}
+  .ctx-menu .sep{height:1px;background:#2a3242;margin:5px 4px}
+</style>
+</head>
+<body data-view="main">
+<div class="app">
+
+  <!-- top bar -->
+  <div class="topbar">
+    <div class="brand">
+      <div class="logo">UI</div>
+      <div>
+        <h1>UI 工作台</h1>
+        <div class="proj">演示项目 / 数据面板 · 已保存</div>
+      </div>
+    </div>
+
+    <div class="page-tabs">
+      <button class="on">插件版</button>
+      <button>桌面版</button>
+      <button>手机版</button>
+      <button class="add">+</button>
+    </div>
+
+    <div class="canvas-switch">
+      <button class="on">插件 <small>900×640</small></button>
+      <button>桌面 <small>1440×900</small></button>
+      <button>Web <small>1440×900</small></button>
+      <button>手机 <small>390×844</small></button>
+      <button>+ 自定义</button>
+    </div>
+
+    <div class="top-right">
+      <button class="icon-btn">↶</button>
+      <button class="icon-btn">↷</button>
+      <span class="switch on"><span class="track"></span>动效播放</span>
+      <button class="btn ghost">预览</button>
+      <button class="btn primary">导出包</button>
+    </div>
+  </div>
+
+  <div class="body">
+
+    <!-- left -->
+    <div class="left">
+      <div class="ltabs">
+        <button class="on" data-tab="comp">组件</button>
+        <button data-tab="anim">动效库</button>
+        <button data-tab="mine">我的</button>
+        <button data-tab="layer">图层</button>
+      </div>
+
+      <div class="lpanel on" data-panel="comp">
+        <div class="sec-title">添加元素 <b>点击放入画布</b></div>
+        <div class="comp-grid">
+          <div class="comp"><div class="glyph g-rect"></div>矩形</div>
+          <div class="comp"><div class="glyph g-text">文</div>文字</div>
+          <div class="comp on"><div class="glyph g-btn"></div>按钮</div>
+          <div class="comp"><div class="glyph g-cont"></div>容器<i class="comp-sub">可放图片 / 文字</i></div>
+          <div class="comp"><div class="glyph g-search">⌕</div>搜索栏<i class="comp-sub">可拆成 4 个零件</i></div>
+          <div class="comp"><div class="glyph g-menu">☰</div>菜单按钮<i class="comp-sub">可绑展开面板</i></div>
+        </div>
+
+        <div class="sec-title" style="margin-top:6px">形状 <b>共 11 种 · 类型可切换</b></div>
+        <div class="comp-grid s3">
+          <div class="comp"><div class="glyph g-circle"></div>圆形</div>
+          <div class="comp"><div class="glyph g-oval"></div>椭圆</div>
+          <div class="comp"><div class="glyph g-tri"></div>三角</div>
+          <div class="comp"><div class="glyph g-trap"></div>梯形</div>
+          <div class="comp"><div class="glyph g-poly"></div>六边形</div>
+          <div class="comp"><div class="glyph g-penta"></div>五边形</div>
+          <div class="comp"><div class="glyph g-diamond"></div>菱形</div>
+          <div class="comp"><div class="glyph g-star"></div>五角星</div>
+          <div class="comp"><div class="glyph g-arrow"></div>箭头</div>
+          <div class="comp"><div class="glyph" style="border-radius:0"></div>方形</div>
+          <div class="comp"><div class="glyph g-poly"></div>自定义</div>
+        </div>
+
+        <div class="sec-title" style="margin-top:6px">装饰 <b>均可编辑样式</b></div>
+        <div class="chips">
+          <span class="chip">边框框</span>
+          <span class="chip">分割线</span>
+          <span class="chip">角标</span>
+          <span class="chip">徽章</span>
+        </div>
+
+        <div class="sec-title" style="margin-top:6px">排版容器预设 <b>横向 / 纵向</b></div>
+        <div class="chips">
+          <span class="chip">横向排列</span>
+          <span class="chip">纵向排列</span>
+          <span class="chip">等分网格</span>
+          <span class="chip">两端对齐</span>
+        </div>
+
+        <div class="sec-title" style="margin-top:6px">画布</div>
+        <div class="fld" style="height:32px"><label>W</label><b>900</b><label style="margin-left:12px">H</label><b>640</b></div>
+      </div>
+
+      <div class="lpanel" data-panel="anim">
+        <div class="search">🔍 搜索动效，如「淡入」「视差」</div>
+
+        <div class="sec-title">收藏</div>
+        <div class="chips">
+          <span class="chip"><span class="star">★</span>慢淡入（自定义）</span>
+          <span class="chip"><span class="star">★</span>悬停浮起</span>
+        </div>
+
+        <div class="sec-title">最近使用</div>
+        <div class="chips">
+          <span class="chip">淡入</span>
+          <span class="chip">呼吸</span>
+          <span class="chip">随滚动淡入</span>
+        </div>
+
+        <div class="cat-head" style="margin-top:2px">进入类 <a>14 / 15</a></div>
+        <div class="anim-grid">
+          <div class="anim-card on"><div class="thumb"><i></i></div><div class="nm">淡入 <span>400ms</span></div></div>
+          <div class="anim-card"><div class="thumb"><i></i></div><div class="nm">上滑进入 <span>420ms</span></div></div>
+          <div class="anim-card"><div class="thumb"><i></i></div><div class="nm">放大进入 <span>380ms</span></div></div>
+          <div class="anim-card"><div class="thumb"><i></i></div><div class="nm">遮罩揭开 <span>500ms</span></div></div>
+          <div class="anim-card"><div class="thumb"><i></i></div><div class="nm">弹跳进入 <span>600ms</span></div></div>
+          <div class="anim-card"><div class="thumb"><i></i></div><div class="nm">3D 翻转 <span>550ms</span></div></div>
+          <div class="anim-card"><div class="thumb"><i></i></div><div class="nm">打字机 <span>1.2s</span></div></div>
+          <div class="anim-card"><div class="thumb"><i></i></div><div class="nm">逐字浮现 <span>800ms</span></div></div>
+        </div>
+        <div style="text-align:center;color:#7aa2ff;font-size:11px;padding:2px 0">展开全部 15 个 ▾</div>
+
+        <div class="cat-head fold">强调 / 循环类 <a>9</a></div>
+        <div class="cat-head fold">数据 / 背景类 <a>4</a></div>
+        <div class="cat-head fold">滚动联动类 <a>4</a></div>
+        <div class="cat-head fold">交互状态类 <a>2</a></div>
+      </div>
+
+      <div class="lpanel" data-panel="mine">
+        <div class="sec-title">我的动效 <b>3 个</b></div>
+        <div class="mine-row"><div><div class="t">慢淡入</div><div class="s">基准：淡入 · 800ms · 弹性</div></div><span class="star" style="color:#f5a524">★</span></div>
+        <div class="mine-row"><div><div class="t">卡片浮起</div><div class="s">组合：悬停浮起 + 阴影</div></div><span style="color:#646c7a">☆</span></div>
+        <div class="mine-row"><div><div class="t">渐变速 12s</div><div class="s">基准：渐变流动 · 循环</div></div><span style="color:#646c7a">☆</span></div>
+        <button class="add-anim" style="margin-top:4px">+ 新建动效（从模板改参数）</button>
+        <div class="hint">自定义动效可导出成文件，也能导入别人给的动效包。</div>
+      </div>
+
+      <div class="lpanel" data-panel="layer">
+        <div class="sec-title">画布 900 × 640 <b>10 个元素</b></div>
+        <div class="ly-page"><span>插件版</span><i>10</i></div>
+        <div class="ly-row"><i class="ly-act">◉</i><b class="ly-ico"></b><span class="ly-name">整体 · 2 个</span></div>
+        <div class="ly-row kid"><i class="ly-act">◉</i><b class="ly-ico"></b><span class="ly-name">统计卡</span></div>
+        <div class="ly-row kid"><i class="ly-act">◉</i><b class="ly-ico"></b><span class="ly-name">柱状图</span></div>
+        <div class="ly-row"><i class="ly-act">◉</i><b class="ly-ico"></b><span class="ly-name">按钮</span></div>
+        <div class="ly-row"><i class="ly-act">◉</i><b class="ly-ico"></b><span class="ly-name">记录表</span></div>
+        <div class="ly-row on"><i class="ly-act">◉</i><b class="ly-ico"></b><span class="ly-name">插槽占位</span></div>
+        <div class="ly-row msel"><i class="ly-act">◉</i><b class="ly-ico"></b><span class="ly-name">区块标题</span></div>
+        <div class="ly-row hide"><i class="ly-act">◌</i><b class="ly-ico"></b><span class="ly-name">侧边导航</span></div>
+        <div class="ly-row"><i class="ly-act">◉</i><b class="ly-ico"></b><span class="ly-name">标题栏</span></div>
+        <div class="ly-sub">其他页面（把行拖上去＝移到那页）</div>
+        <div class="ly-page other"><span>手机版</span><i>6</i></div>
+        <div class="ly-bar"><button>绑定所选</button><button>解绑</button><button>删除</button></div>
+        <div class="ly-note">点行＝选中；Shift 点行＝多选；双击行＝改名；上下拖行＝调层级；拖到「其他页面」＝移到那页。◉/◌ 编辑时隐藏。</div>
+      </div>
+    </div>
+
+    <!-- stage -->
+    <div class="stage">
+      <div class="stage-toolbar">
+        <span><span class="dot"></span>自动保存 · 2 分钟前存档</span>
+        <span style="color:#5d6574">|</span>
+        <span>吸附对齐 开</span>
+        <span style="color:#5d6574">|</span>
+        <span>网格 关</span>
+        <span style="margin-left:auto">画布 900 × 640 · 100%</span>
+      </div>
+      <div class="stage-scroll">
+        <div class="canvas-shell">
+          <div class="ruler"></div>
+          <div class="canvas">
+            <!-- designed shell -->
+            <div class="sh">
+              <div class="fx-layer">
+                <b style="left:48%;top:11%;width:74px;height:74px;animation-delay:1s"></b>
+                <b style="left:76%;top:10%;width:58px;height:58px;animation-delay:4s"></b>
+                <b style="left:60%;top:90%;width:88px;height:88px;animation-delay:6s"></b>
+                <b style="left:28%;top:91%;width:60px;height:60px;animation-delay:8s"></b>
+                <i style="left:46%;top:13.5%;width:4px;height:4px;animation-delay:0s"></i>
+                <i style="left:52%;top:16.5%;width:3px;height:3px;animation-delay:.7s"></i>
+                <i style="left:57%;top:12.8%;width:5px;height:5px;animation-delay:1.4s"></i>
+                <i style="left:62%;top:17%;width:3px;height:3px;animation-delay:2.1s"></i>
+                <i style="left:67%;top:13.2%;width:4px;height:4px;animation-delay:2.8s"></i>
+                <i style="left:72%;top:16.6%;width:3px;height:3px;animation-delay:3.5s"></i>
+                <i style="left:77%;top:12.9%;width:5px;height:5px;animation-delay:4.2s"></i>
+                <i style="left:82%;top:16.2%;width:3px;height:3px;animation-delay:4.9s"></i>
+                <i style="left:87%;top:13.4%;width:4px;height:4px;animation-delay:5.6s"></i>
+                <i style="left:91%;top:17%;width:3px;height:3px;animation-delay:6.3s"></i>
+                <i style="left:25%;top:94%;width:4px;height:4px;animation-delay:1.1s"></i>
+                <i style="left:33%;top:91.5%;width:3px;height:3px;animation-delay:1.8s"></i>
+                <i style="left:41%;top:96%;width:5px;height:5px;animation-delay:2.5s"></i>
+                <i style="left:49%;top:92%;width:3px;height:3px;animation-delay:3.2s"></i>
+                <i style="left:57%;top:95%;width:4px;height:4px;animation-delay:3.9s"></i>
+                <i style="left:66%;top:91.8%;width:3px;height:3px;animation-delay:4.6s"></i>
+                <i style="left:78%;top:95.5%;width:4px;height:4px;animation-delay:5.3s"></i>
+                <i style="left:86%;top:92.5%;width:3px;height:3px;animation-delay:6s"></i>
+              </div>
+              <div class="sh-head">
+                <div class="grip"><span></span><span></span><span></span></div>
+                <div class="sh-logo">D</div>
+                <h2>数据总览</h2>
+                <div class="sh-nav"><b>概览</b><span>明细</span><span>报表</span><span>设置</span></div>
+                <div class="sh-right">
+                  <div class="sh-search">🔍 搜索指标</div>
+                  <div class="sh-avatar">管</div>
+                </div>
+              </div>
+              <div class="sh-body">
+                <div class="sh-side">
+                  <div class="it on"><i></i>总览</div>
+                  <div class="it"><i></i>趋势</div>
+                  <div class="it"><i></i>明细表</div>
+                  <div class="it"><i></i>导出记录</div>
+                  <div class="it"><i></i>设置</div>
+                </div>
+                <div class="sh-main">
+                  <div class="sh-title"><h3>今日概览</h3><span>更新于 02:40</span></div>
+                  <div class="cards">
+                    <div class="c"><div class="k">活跃用户</div><div class="v">12,480</div><div class="d">+ 8.2% 环比昨日</div></div>
+                    <div class="c"><div class="k">新增订单</div><div class="v">3,206</div><div class="d">+ 3.4% 环比昨日</div></div>
+                    <div class="c"><div class="k">失败率</div><div class="v">0.42%</div><div class="d bad">+ 0.11% 需关注</div></div>
+                  </div>
+                  <div class="panel-row" style="flex:1">
+                    <div class="chart">
+                      <div class="k">近 7 日趋势</div>
+                      <div class="legend"><span><em style="background:#4f7cff"></em>订单</span><span><em style="background:#c9d6ff"></em>访客</span></div>
+                      <div class="bars">
+                        <b style="height:38%"></b><b style="height:55%"></b><b style="height:44%"></b>
+                        <b style="height:72%"></b><b style="height:61%"></b><b style="height:88%"></b>
+                        <b style="height:68%"></b>
+                      </div>
+                    </div>
+                    <div class="slotbox">插槽：报表区<small>900 × 220 · 由使用方填内容</small></div>
+                  </div>
+                  <div class="table">
+                    <div class="k">最近记录</div>
+                    <div class="tr h"><span>名称</span><span>状态</span><span>时间</span><span style="text-align:right">操作</span></div>
+                    <div class="tr"><span>数据同步 / 订单</span><span><span class="pill g">成功</span></span><span>02:31</span><span style="text-align:right;color:#2f5fd0">查看</span></div>
+                    <div class="tr"><span>数据同步 / 用户</span><span><span class="pill">进行中</span></span><span>02:29</span><span style="text-align:right;color:#2f5fd0">查看</span></div>
+                  </div>
+                  <div style="display:flex;justify-content:flex-end;gap:8px">
+                    <button class="sh-btn">导出报表</button>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- editor overlays -->
+            <div class="guide-v"></div>
+            <div class="sel">
+              <span class="h h1"></span><span class="h h2"></span><span class="h h3"></span><span class="h h4"></span>
+              <span class="h h5"></span><span class="h h6"></span><span class="h h7"></span><span class="h h8"></span>
+            </div>
+            <div class="sel-tag">主按钮 · 86 × 34</div>
+            <div class="handle-badge">拖动把手：标题栏</div>
+            <span class="jump-mark">↗</span>
+          </div>
+          <div class="zoom-badge"><span>−</span><span>100%</span><span>＋</span><span style="color:#3f4756">|</span><span>适应窗口</span></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- right -->
+    <div class="right">
+      <div class="rhead">主按钮 <span class="tag">按钮 · 已被 3 处引用</span></div>
+      <div class="rhead bgfx-head">画布背景 <span class="tag">特效层 · 独立</span></div>
+      <div class="rbody">
+        <div class="sect">
+          <h4>位置与尺寸 <span>px</span></h4>
+          <div class="grid2">
+            <div class="fld"><label>X</label><b>790</b></div>
+            <div class="fld"><label>Y</label><b>566</b></div>
+            <div class="fld"><label>W</label><b>86</b></div>
+            <div class="fld"><label>H</label><b>34</b></div>
+          </div>
+        </div>
+
+        <div class="sect">
+          <h4>颜色与背景 <span>点色块弹取色面板（PS 式）</span></h4>
+          <div class="pill-tabs">
+            <button class="on">纯色</button><button>渐变</button><button>图片</button><button>透明</button>
+          </div>
+          <div class="color-row">
+            <span class="sw"></span>
+            <span class="hex">#2F5FD0</span>
+            <span class="iconbtn">💧</span>
+          </div>
+          <div class="swatches">
+            <i style="background:#2f5fd0" class="on"></i>
+            <i style="background:#4f7cff"></i>
+            <i style="background:#7aa2ff"></i>
+            <i style="background:#8f6bff"></i>
+            <i style="background:#ff7a59"></i>
+            <i style="background:#f5a524"></i>
+            <i style="background:#33c07a"></i>
+            <i style="background:#1b2130"></i>
+            <i style="background:#ffffff"></i>
+            <i style="background:linear-gradient(135deg,#4f7cff,#8f6bff)"></i>
+          </div>
+          <div class="theme-row">
+            <span class="theme-chip"><em style="background:#2f5fd0"></em>主色</span>
+            <span class="theme-chip"><em style="background:#7aa2ff"></em>次色</span>
+            <span class="theme-chip"><em style="background:#f6f8fc"></em>背景</span>
+            <span class="theme-chip"><em style="background:#1b2130"></em>文字</span>
+          </div>
+          <div class="hint">引用主题色后，改主题色即全壳同步；导出时附带主题清单，对方可按名换色。</div>
+          <div class="grad-editor">
+            <div class="grad-preview"></div>
+            <div class="stop"><em style="background:#4f7cff"></em>色标 1<span class="sp2">0%</span></div>
+            <div class="stop"><em style="background:#8f6bff"></em>色标 2<span class="sp2">100%</span></div>
+            <div class="stop-bar"><i style="left:1%"></i><i style="left:99%"></i></div>
+            <button class="add-stop">+ 添加色标（最多 4 个）</button>
+            <div class="hint">角度 135° · 可在渐变条上拖动色标位置</div>
+          </div>
+        </div>
+
+        <div class="sect">
+          <h4>形状 <span>切换后保留尺寸</span></h4>
+          <div class="shape-row">
+            <button class="on">矩形</button>
+            <button>圆形</button>
+            <button>椭圆</button>
+            <button>三角</button>
+            <button>梯形</button>
+            <button>多边形</button>
+          </div>
+          <div class="grid2" style="margin-top:8px">
+            <div class="fld"><label>角</label><b>12</b></div>
+            <div class="fld"><label>转</label><b>30°</b></div>
+            <div class="fld"><label>边数</label><b>6</b></div>
+            <div class="fld"><label>上底</label><b>72%</b></div>
+          </div>
+          <div class="hint">圆角对矩形/梯形有效；边数只对多边形有效（3–8）；上底只对梯形有效。</div>
+        </div>
+
+        <div class="sect">
+          <h4>按钮状态 <span>Alt + 点击预览</span></h4>
+          <div class="state-row">
+            <button class="on"><i></i>普通</button>
+            <button><i style="background:#1f4aa8"></i>悬停</button>
+            <button><i style="background:#254bb0;transform:scale(.9)"></i>按下</button>
+            <button><i style="background:#9aa4b8"></i>禁用</button>
+          </div>
+        </div>
+
+        <div class="sect">
+          <h4>点击交互 <span>导出后生效</span></h4>
+          <div class="seg">
+            <button>无</button>
+            <button class="on">跳转画布</button>
+            <button>打开网址</button>
+            <button>滚动到</button>
+          </div>
+          <div class="fld" style="margin-top:8px"><label>→</label><b>报表页 · 桌面版 1440×900</b></div>
+          <div class="fld" style="margin-top:6px"><label>方式</label><b>当前窗口</b></div>
+          <div class="hint">画布上出现 ↗ 标记；导出清单里列出全部跳转关系，方便对账。</div>
+        </div>
+
+        <div class="sect">
+          <h4>文字</h4>
+          <div class="fld"><label>内容</label><b>导出报表</b></div>
+          <div class="fld"><label>字色</label><b>#2F5FD0 · 可拖动取色</b></div>
+          <div class="grid2">
+            <div class="fld"><label>字</label><b>16 / 600</b></div>
+            <div class="fld"><label>行</label><b>1.4</b></div>
+          </div>
+        </div>
+
+        <div class="sect">
+          <h4>动效 <span>2 个</span></h4>
+          <div class="anim-item"><span class="tagx">进入</span><span class="nmx">淡入</span><span class="px">400ms +80</span></div>
+          <div class="anim-item"><span class="tagx">循环</span><span class="nmx">呼吸</span><span class="px">2.4s ∞</span></div>
+          <div class="fld-row"><label>播放</label><div class="seg mini2" data-atrigger><button class="on">进入时 ✓</button><button class="on">点击时 ✓</button></div></div>
+          <div class="hint">进入时 = 打开就播；点击时 = 点它才播一遍；两个都开 = 打开播一次、之后每次点再播一遍。</div>
+          <button class="add-anim">+ 添加动效</button>
+          <div class="hint">已挂 2 个；到第 4 个会提示确认，不阻止。</div>
+        </div>
+
+        <div class="sect">
+          <h4>多选 <span>已选 2 个</span></h4>
+          <button class="add-anim" style="width:100%;margin-top:8px">绑定成一个整体</button>
+          <div class="hint">Shift + 点击可多选；绑定后变成一个元素，一起拖动、一起缩放。要单独改就解绑。</div>
+        </div>
+
+        <div class="sect">
+          <h4>背景特效 <span>Canvas 2D · 独立层</span></h4>
+          <div class="fx-tabs">
+            <button class="on">粒子漂浮</button><button>连线星网</button><button>流星雨</button><button>雪花</button>
+            <button>雨滴</button><button>泡泡上浮</button><button>萤火虫</button><button>极光带</button>
+            <button>光斑呼吸</button><button>网格流光</button><button>粒子聚散</button><button>点击爆发</button>
+            <button>数字雨</button><button>波纹涟漪</button><button>星空闪烁</button><button>渐变流动</button>
+          </div>
+          <div class="hint">在上方 16 种里选一个；特效层在背景色/图之上、元素之下，不是元素、不占图层数。</div>
+          <div class="fx-row"><span>数量</span><span class="fx-bar"><i style="width:36%"></i></span><b>72 / 120</b></div>
+          <div class="fx-row"><span>速度</span><span class="fx-bar"><i style="width:30%"></i></span><b>0.6×</b></div>
+          <div class="fx-row"><span>尺寸</span><span class="fx-bar"><i style="width:22%"></i></span><b>3 px</b></div>
+          <div class="color-row">
+            <span class="sw" style="background:#7aa2ff"></span>
+            <span class="hex">#7AA2FF</span>
+            <span class="iconbtn">💧</span>
+          </div>
+          <div class="fx-grid">
+            <span class="fx-toggle on">跟随吸引 <em></em></span>
+            <span class="fx-toggle">点击爆发 <em></em></span>
+          </div>
+          <div class="hint">上限：粒子 ≤120、特效层对象 ≤500；关顶栏「动效播放」后特效静止，编辑不受影响。</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- status -->
+  <div class="status">
+    <span class="s-ok">● 已保存</span>
+    <span>选中：主按钮</span>
+    <span>图层 12 / 18</span>
+    <span class="sp">
+      <span>撤销 12 步</span>
+      <span>画布 900 × 640</span>
+      <span>v1.18 需求 · UI 稿 v0.14</span>
+    </span>
+  </div>
+</div>
+
+<div class="ctx-menu" style="left:742px;top:404px"><div class="mt">按钮</div><div class="mi"><span>编辑文字</span><em>双击</em></div><div class="mi"><span>重命名…</span><em></em></div><div class="sep"></div><div class="mi"><span>复制</span><em>Ctrl+C</em></div><div class="mi"><span>剪切</span><em>Ctrl+X</em></div><div class="mi"><span>粘贴</span><em>Ctrl+V</em></div><div class="mi"><span>复制一份</span><em>Ctrl+J</em></div><div class="mi"><span>删除</span><em>Del</em></div><div class="sep"></div><div class="mi"><span>置顶</span><em>Ctrl+Shift+]</em></div><div class="mi"><span>上移一层</span><em>Ctrl+]</em></div><div class="mi"><span>下移一层</span><em>Ctrl+[</em></div><div class="mi"><span>置底</span><em>Ctrl+Shift+[</em></div><div class="sep"></div><div class="mi"><span>左对齐</span><em></em></div><div class="mi"><span>水平居中</span><em></em></div><div class="mi"><span>右对齐</span><em></em></div><div class="sep"></div><div class="mi"><span>水平翻转</span><em></em></div><div class="mi"><span>垂直翻转</span><em></em></div><div class="mi"><span>旋转 90°</span><em></em></div><div class="sep"></div><div class="mi"><span>编辑时隐藏</span><em></em></div></div>
+
+<!-- export modal -->
+<div class="mask">
+  <div class="modal">
+    <div class="mh">
+      <h3>导出为 HTML 包（单文件多页）</h3>
+      <p>所有画布装进一个 index.html，双击即可打开；点带 ↗ 的按钮在页间切换</p>
+    </div>
+    <div class="mb">
+      <div class="out-list">
+        <div class="out"><span class="ck">✓</span>index.html <small>3 张画布 + 切页逻辑</small></div>
+        <div class="out"><span class="ck">✓</span>素材 <small>assets/ · 4 张图片</small></div>
+        <div class="out"><span class="ck">✓</span>截图 <small>3 张 PNG（每画布一张）</small></div>
+        <div class="out"><span class="ck">✓</span>规范清单（JSON + 可读文本） <small>含尺寸/颜色/动效/背景特效</small></div>
+        <div class="out"><span class="ck">✓</span>跳转关系清单 <small>5 处跳转（含跨目标 2 处）</small></div>
+        <div class="out"><span class="ck">✓</span>主题清单 <small>4 个命名颜色</small></div>
+      </div>
+      <div class="path">C:\Users\…\Desktop\数据面板-导出\</div>
+      <div class="check">导出前自检：1 个插槽待填 · 动效 6 处（正常）· 未发现缺图</div>
+    </div>
+    <div class="mf">
+      <button class="btn ghost">取消</button>
+      <button class="btn primary">开始导出</button>
+    </div>
+  </div>
+</div>
+
+<script>
+  var v = new URLSearchParams(location.search).get('view') || 'main';
+  document.body.dataset.view = v;
+
+  function tabTo(name){
+    document.querySelectorAll('.ltabs button').forEach(function(b){ b.classList.toggle('on', b.dataset.tab === name); });
+    document.querySelectorAll('.lpanel').forEach(function(p){ p.classList.toggle('on', p.dataset.panel === name); });
+  }
+  if (v === 'anim') tabTo('anim');
+  if (v === 'mine') tabTo('mine');
+  if (v === 'layers') tabTo('layer');
+  if (v === 'menu') { document.body.dataset.view = 'main'; document.body.classList.add('ctx-open'); }
+  if (v === 'export') tabTo('comp');
+  if (v === 'color' || v === 'gradient') {
+    var rb = document.querySelector('.rbody');
+    var sec = document.querySelectorAll('.rbody .sect')[1];
+    if (sec) rb.scrollTop = sec.offsetTop - 6;
+    if (v === 'gradient') {
+      var tabs = document.querySelectorAll('.pill-tabs button');
+      tabs.forEach(function (b, i) { b.classList.toggle('on', i === 1); });
+    }
+  }
+</script>
+</body>
+</html>

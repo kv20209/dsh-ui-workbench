@@ -1,0 +1,132 @@
+﻿<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8"><title>CR-04 合并为类目 · 实施后界面</title>
+<style>
+  :root{--bg:#0e1014;--panel:#181b21;--panel2:#1d2129;--line:#2b313c;--text:#e8eaf0;--muted:#8a93a3;--dim:#646c7a;--accent:#4f7cff;--accent2:#7aa2ff;--ok:#33c07a;--warn:#f5a524}
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:"Segoe UI","Microsoft YaHei",sans-serif;background:var(--bg);color:var(--text);font-size:12px}
+  .wrap{position:relative;width:1302px;height:962px;overflow:hidden}
+  .base{position:absolute;left:0;top:0;width:1302px;height:962px;display:block}
+  .dim{position:absolute;inset:0;background:rgba(10,12,16,.45)}
+  .box{position:absolute;border:1.5px dashed #4f7cff;background:rgba(79,124,255,.10);border-radius:4px;box-shadow:0 0 0 1px rgba(79,124,255,.35) inset}
+  .box .tag{position:absolute;left:-1px;top:-21px;background:#4f7cff;color:#fff;font-size:11px;padding:2px 7px;border-radius:5px 5px 5px 0;white-space:nowrap}
+  .h{position:absolute;width:7px;height:7px;background:#fff;border:1.5px solid #4f7cff;border-radius:2px}
+  .actbar{position:absolute;display:flex;align-items:center;gap:6px;background:#222835;border:1px solid #3a4considerable;border-radius:8px;padding:5px 6px;box-shadow:0 8px 24px rgba(0,0,0,.45)}
+  .actbar{border-color:#3a4454}
+  .abtn{height:24px;padding:0 9px;border-radius:6px;border:1px solid #38424f;background:#2a3140;color:#cfd6e4;font-size:11px;display:inline-flex;align-items:center;gap:5px}
+  .abtn.pri{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:600}
+  .modal{position:absolute;width:432px;background:#1b2029;border:1px solid #39414f;border-radius:12px;box-shadow:0 24px 60px rgba(0,0,0,.6);overflow:hidden}
+  .modal .mh{display:flex;align-items:center;justify-content:space-between;padding:12px 14px;border-bottom:1px solid #2c333f}
+  .modal .mh b{font-size:13px}
+  .modal .mb{padding:14px}
+  .fld{margin-bottom:12px}
+  .fld label{display:block;color:var(--muted);font-size:11px;margin-bottom:6px}
+  .inp{height:30px;border-radius:7px;border:1px solid #3a4351;background:#12161d;color:#e8eaf0;display:flex;align-items:center;padding:0 10px;font-size:12px}
+  .chips{display:flex;gap:6px;flex-wrap:wrap}
+  .chip{padding:4px 10px;border-radius:999px;border:1px solid #3a4351;background:#222833;color:#c9d1e0;font-size:11px}
+  .chip.on{background:#2b3a63;border-color:#4f7cff;color:#dbe6ff}
+  .note{color:var(--dim);font-size:11px;line-height:1.7;background:#151a22;border:1px dashed #2f3744;border-radius:8px;padding:8px 10px}
+  .mfoot{display:flex;justify-content:flex-end;gap:8px;padding:12px 14px;border-top:1px solid #2c333f;background:#181d25}
+  .rpanel{position:absolute;width:330px;background:#181b21;border:1px solid #39414f;border-radius:12px;box-shadow:0 18px 40px rgba(0,0,0,.55);overflow:hidden}
+  .rpanel .rh{padding:9px 12px;border-bottom:1px solid #2c333f;display:flex;justify-content:space-between;align-items:center}
+  .rpanel .rh b{font-size:12px}
+  .rpanel .rb{padding:10px 12px}
+  .kv{display:flex;justify-content:space-between;align-items:center;padding:5px 0;color:#b9c2d2;font-size:11.5px;border-bottom:1px dashed #262d38}
+  .kv span:last-child{color:#e8eaf0}
+  .two{display:flex;gap:6px;margin-top:10px}
+  .two .abtn{flex:1;justify-content:center}
+  .lcard{position:absolute;width:322px;background:#181b21;border:1px solid #39414f;border-radius:12px;box-shadow:0 18px 40px rgba(0,0,0,.55);overflow:hidden}
+  .lcard .lh{padding:8px 12px;border-bottom:1px solid #2c333f;display:flex;justify-content:space-between;color:#cfd6e4}
+  .lcard .li{display:flex;align-items:center;gap:8px;padding:8px 12px;border-bottom:1px solid #232a34}
+  .lcard .ic{width:22px;height:22px;border-radius:6px;background:#2b3a63;border:1px solid #47619c;display:grid;place-items:center;font-size:11px;color:#cfe0ff}
+  .lcard .li b{font-size:11.5px;font-weight:600}
+  .lcard .li em{font-style:normal;color:var(--dim);font-size:10.5px;margin-left:auto}
+  .dot{position:absolute;width:20px;height:20px;border-radius:50%;background:#4f7cff;color:#fff;font-size:11px;font-weight:700;display:grid;place-items:center;box-shadow:0 0 0 3px rgba(79,124,255,.25)}
+  .legend{height:128px;background:#0b0d11;border-top:1px solid #232a34;padding:12px 18px;display:flex;gap:22px;flex-wrap:wrap;align-content:flex-start}
+  .legend .it{display:flex;gap:8px;align-items:flex-start;width:calc(50% - 12px);color:#aeb7c6;font-size:11.5px;line-height:1.6}
+  .legend .it i{flex:0 0 18px;height:18px;border-radius:50%;background:#4f7cff;color:#fff;font-size:10.5px;font-style:normal;font-weight:700;display:grid;place-items:center;margin-top:1px}
+  .legend .it b{color:#e8eaf0}
+  .title{height:44px;display:flex;align-items:center;gap:10px;padding:0 18px;background:linear-gradient(90deg,#141922,#0e1116);border-bottom:1px solid #232a34}
+  .title b{font-size:13px}
+  .title .tagx{font-size:10.5px;padding:2px 7px;border-radius:999px;border:1px solid #3a4351;color:#9aa4b5}
+  .title .sp{margin-left:auto;color:var(--dim);font-size:11px}
+</style></head>
+<body>
+<div class="title">
+  <b>CR-04 框选 → 合并为类目 · 实施后界面（标注稿）</b>
+  <span class="tagx">不改壳：仍是 左列表 / 中画布 / 右属性</span>
+  <span class="sp">dsh-ui-studio v0.11.0 预览 · 1600×1000</span>
+</div>
+<div class="wrap">
+  <img class="base" src="shots/base-cr04.png">
+  <div class="dim"></div>
+
+  <!-- ① 框选 -->
+  <div class="box" style="left:306px;top:300px;width:200px;height:42px;">
+    <div class="tag">框选 4 个元素</div>
+    <div class="h" style="left:-4px;top:-4px"></div><div class="h" style="right:-4px;top:-4px"></div>
+    <div class="h" style="left:-4px;bottom:-4px"></div><div class="h" style="right:-4px;bottom:-4px"></div>
+  </div>
+
+  <!-- ② 选区浮条 -->
+  <div class="actbar" style="left:306px;top:252px;">
+    <span class="abtn pri">合并为类目 ▾</span>
+    <span class="abtn">对齐</span>
+    <span class="abtn">分布</span>
+    <span class="abtn">删除</span>
+  </div>
+
+  <!-- ④ 右栏：组合属性 -->
+  <div class="rpanel" style="left:940px;top:60px;">
+    <div class="rh"><b>已选中：顶部导航栏（组合）</b><span style="color:#8a93a3">4 个元素</span></div>
+    <div class="rb">
+      <div class="kv"><span>类型</span><span>组合 · 导航栏</span></div>
+      <div class="kv"><span>名称</span><span>顶部导航栏</span></div>
+      <div class="kv"><span>尺寸</span><span>660 × 56</span></div>
+      <div class="kv"><span>在类目里</span><span style="color:#7aa2ff">我的类目</span></div>
+      <div class="two">
+        <span class="abtn">拆开</span>
+        <span class="abtn">另存为类目</span>
+      </div>
+      <div style="margin-top:9px;color:#646c7a;font-size:10.5px;line-height:1.6">双击进入组内改单个元素；Esc 退出。合并/拆开各算一步撤销。</div>
+    </div>
+  </div>
+
+  <!-- ③ 合并弹窗 -->
+  <div class="modal" style="left:470px;top:300px;">
+    <div class="mh"><b>合并为类目</b><span style="color:#646c7a">Esc 取消</span></div>
+    <div class="mb">
+      <div class="fld"><label>名称</label><div class="inp">顶部导航栏</div></div>
+      <div class="fld"><label>类目</label>
+        <div class="chips">
+          <span class="chip on">导航栏</span><span class="chip">按钮组</span><span class="chip">卡片</span><span class="chip">表单</span><span class="chip">其它</span>
+        </div>
+      </div>
+      <div class="note">合并后变成 1 个整体：可整体拖动 / 缩放 / 加动效；双击进组改单个元素；随时「拆开」。<br>它会存进左侧「我的类目」，下次直接拖到画布复用。</div>
+    </div>
+    <div class="mfoot"><span class="abtn">取消</span><span class="abtn pri">合并</span></div>
+  </div>
+
+  <!-- ⑤ 左侧类目 -->
+  <div class="lcard" style="left:16px;top:700px;">
+    <div class="lh"><b style="font-size:11.5px">我的类目</b><span style="color:#646c7a">4 个</span></div>
+    <div class="li"><span class="ic">▤</span><b>顶部导航栏</b><em>拖到画布</em></div>
+    <div class="li"><span class="ic">▥</span><b>数据卡片</b><em>拖到画布</em></div>
+    <div class="li" style="border-bottom:0;color:#646c7a"><span class="ic" style="background:#222833;border-color:#333c49;color:#8a93a3">＋</span><b style="color:#8a93a3;font-weight:400">把选中的元素存成类目</b></div>
+  </div>
+
+  <div class="dot" style="left:292px;top:298px;">1</div>
+  <div class="dot" style="left:292px;top:250px;">2</div>
+  <div class="dot" style="left:494px;top:298px;">3</div>
+  <div class="dot" style="left:924px;top:58px;">4</div>
+  <div style="position:absolute;left:1072px;top:700px;width:222px;height:250px;background:#0f1218;border:1px dashed #2f3744;border-radius:10px;display:grid;place-items:center;text-align:center;color:#5f6878;font-size:10.5px;line-height:1.7;padding:10px">这块是 DSH 的<br>会话浮层，与本功能无关</div>
+  <div class="dot" style="left:0px;top:696px;">5</div>
+</div>
+<div class="legend">
+  <div class="it"><i>1</i><div><b>框选</b>：空白处按住拖出选框，框住的元素一起选中（现有能力，沿用）。</div></div>
+  <div class="it"><i>2</i><div><b>选区浮条</b>：多选时画布上方浮出操作条，新增「合并为类目」，其余按钮位置不动。</div></div>
+  <div class="it"><i>3</i><div><b>合并弹窗</b>：填名称 + 选类目（导航栏/按钮组/卡片/表单/其它），一句话说明合并后能拆、能复用。</div></div>
+  <div class="it"><i>4</i><div><b>右栏</b>：新增「组合」区块，显示类型/名称/尺寸/所属类目，按钮「拆开」「另存为类目」。</div></div>
+  <div class="it"><i>5</i><div><b>左侧「我的类目」</b>：合并出的东西落在这里，可拖回画布复用；跨项目共享放二期。</div></div>
+  <div class="it"><i>＋</i><div><b>不做</b>：组里再套组、图层文件夹、跨项目共享。</div></div>
+</div>
+</body></html>

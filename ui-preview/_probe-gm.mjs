@@ -1,0 +1,45 @@
+import fs from 'node:fs'
+const cookie = JSON.parse(fs.readFileSync(new URL('./auth-cookie.json', import.meta.url), 'utf8'))
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms))
+const list = await (await fetch('http://127.0.0.1:9422/json/list')).json()
+for (const t of list) { try { await fetch('http://127.0.0.1:9422/json/close/' + t.id) } catch (e) {} }
+const tgt = await (await fetch('http://127.0.0.1:9422/json/new?' + encodeURIComponent('about:blank'), { method: 'PUT' })).json()
+const ws = new WebSocket(tgt.webSocketDebuggerUrl)
+await new Promise((res) => (ws.onopen = res))
+let id = 0
+const pend = new Map()
+const errs = []
+ws.onmessage = (ev) => {
+  const m = JSON.parse(ev.data)
+  if (m.method === 'Runtime.exceptionThrown') errs.push(m.params.exceptionDetails.text)
+  if (m.id && pend.has(m.id)) { pend.get(m.id)(m); pend.delete(m.id) }
+}
+const send = (method, params = {}) => new Promise((res) => { const i = ++id; pend.set(i, res); ws.send(JSON.stringify({ id: i, method, params })) })
+const ev = async (expr) => { const r = await send('Runtime.evaluate', { expression: expr, returnByValue: true, awaitPromise: true }); return r.result && r.result.result ? r.result.result.value : null }
+await send('Runtime.enable'); await send('Page.enable'); await send('Network.enable')
+await send('Emulation.setDeviceMetricsOverride', { width: 1500, height: 950, deviceScaleFactor: 1, mobile: false })
+await send('Network.setCookie', { name: cookie.name, value: cookie.value, domain: '127.0.0.1', path: '/' })
+await send('Page.navigate', { url: cookie.url })
+await sleep(2600)
+await ev("Array.from(document.querySelectorAll('button')).forEach(function(n){ if(n.textContent.trim()==='UI 工作台') n.click() }); 1")
+await sleep(900)
+await ev("(function(){ var t=Array.from(document.querySelectorAll('.uis-tab')).filter(function(n){return n.textContent.trim()==='生成'})[0]; if(t)t.click(); return !!t })()")
+await sleep(700)
+console.log('entry', await ev("(function(){var h=document.querySelector('.uis-gm-h');return h?h.textContent:'none'})()"))
+console.log('opts', await ev("document.querySelectorAll('.uis-gm-o').length"))
+await ev("(function(){var h=document.querySelector('[data-gm-toggle]');if(h)h.click();return 1})()")
+await sleep(300)
+console.log('opened', await ev("(function(){var g=document.querySelector('.uis-gm');return g?g.classList.contains('open'):null})()"))
+await ev("(function(){var o=document.querySelector('[data-gm=\"local\"]');if(o)o.click();return 1})()")
+await sleep(400)
+console.log('labelAfter', await ev("(function(){var b=document.querySelector('.uis-gm-h b');return b?b.textContent:'none'})()"))
+console.log('stored', await ev("localStorage.getItem('dsh-ui-studio:genmode:v1')"))
+console.log('probeFn', await ev("typeof window.fetch"))
+await ev("(function(){var h=document.querySelector('[data-gm-toggle]');if(h)h.click();return 1})()")
+await sleep(350)
+await ev("(function(){ document.querySelectorAll('div').forEach(function(d){ var st=getComputedStyle(d); if(st.position==='fixed' && Number(st.zIndex)>=10){ var r=d.getBoundingClientRect(); if(r.left>innerWidth-420 && r.top>innerHeight-420) d.style.display='none' } }); return 1 })()")
+await sleep(200)
+const shot = await send('Page.captureScreenshot', { format: 'png' })
+fs.writeFileSync(new URL('./shots/76-app-p35-genmode.png', import.meta.url), Buffer.from(shot.result.data, 'base64'))
+console.log('errs', JSON.stringify(errs), 'saved 76-app-p35-genmode.png')
+ws.close(); process.exit(0)

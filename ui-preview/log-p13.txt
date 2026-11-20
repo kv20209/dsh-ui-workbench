@@ -1,0 +1,8 @@
+target ok
+ws ok
+navigate
+loaded
+open panel clicked
+panel {"uis":true,"tabs":["组件","动效库","我的","图层"],"adds":["rect","text","button","container","preset:searchbar","preset:menubtn","shape:round","shape:oval","shape:tri","shape:trap","shape:hex","shape:pent","shape:diamond","shape:star","shape:arrow","frame","divider","badge","chip"],"canvas":true}
+saved dbg
+ERRORS []

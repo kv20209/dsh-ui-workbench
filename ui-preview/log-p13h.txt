@@ -1,0 +1,8 @@
+open1 clicked
+open2 clicked
+base {"uis":true,"sel":0,"status":"已保存\n未选中\n元素 10 个\n撤销 0 步\nP4 · 预览/整体/容器/形状/导出\n画布 900 × 640\n需求 v1.14 · UI 稿 v0.10","heads":["画布背景","本页自动跳转","背景图","主题色"]}
+add-menu ok
+after-add {"uis":true,"sel":1,"status":"已保存 11:10:52\n选中：菜单按钮\n元素 11 个\n撤销 1 步\nP4 · 预览/整体/容器/形状/导出\n画布 900 × 640\n需求 v1.14 · UI 稿 v0.10","heads":["整体","位置与尺寸","边框与阴影","点击跳转"]}
+click-el ok
+after-click {"uis":true,"sel":1,"status":"已保存 11:10:52\n选中：菜单按钮\n元素 11 个\n撤销 1 步\nP4 · 预览/整体/容器/形状/导出\n画布 900 × 640\n需求 v1.14 · UI 稿 v0.10","heads":["整体","位置与尺寸","边框与阴影","点击跳转"]}
+errs []

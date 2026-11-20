@@ -1,0 +1,21 @@
+﻿import fs from 'node:fs'
+const cookie=JSON.parse(fs.readFileSync('auth-cookie.json','utf8')); const sleep=(ms)=>new Promise(r=>setTimeout(r,ms))
+const t=await (await fetch('http://127.0.0.1:9422/json/new?'+encodeURIComponent('about:blank'),{method:'PUT'})).json()
+const ws=new WebSocket(t.webSocketDebuggerUrl); await new Promise(r=>ws.onopen=r)
+let id=0;const pend=new Map()
+ws.onmessage=e=>{const m=JSON.parse(e.data);if(m.id&&pend.has(m.id)){pend.get(m.id)(m);pend.delete(m.id)}}
+const send=(m,p={})=>new Promise(r=>{const i=++id;pend.set(i,r);ws.send(JSON.stringify({id:i,method:m,params:p}))})
+const ev=async x=>{const r=await send('Runtime.evaluate',{expression:x,returnByValue:true,awaitPromise:true});return r.result&&r.result.result?r.result.result.value:null}
+await send('Runtime.enable');await send('Page.enable');await send('Network.enable')
+await send('Emulation.setDeviceMetricsOverride',{width:1400,height:900,deviceScaleFactor:1,mobile:false})
+await send('Network.setCookie',{name:cookie.name,value:cookie.value,domain:'127.0.0.1',path:'/'})
+await send('Page.navigate',{url:cookie.url});await sleep(2600)
+await ev("Array.from(document.querySelectorAll('button')).forEach(function(n){if(n.textContent.trim()==='UI 工作台')n.click()});1");await sleep(1500)
+await ev(`window.__tap=function(i,mod){var els=document.querySelectorAll('.uis-canvas > .uis-el');var e=els[i];var r=e.getBoundingClientRect();var o={bubbles:true,clientX:r.left+r.width/2,clientY:r.top+r.height/2,shiftKey:!!(mod&&mod.shift),ctrlKey:!!(mod&&mod.ctrl)};e.dispatchEvent(new PointerEvent('pointerdown',o));window.dispatchEvent(new PointerEvent('pointerup',o));return e.getAttribute('data-el')||e.id};1`)
+const el0 = await ev("__tap(0)"); await sleep(300)
+console.log('click0 selbox', await ev("!!document.querySelector('.uis-selbox')"), 'msel', await ev("document.querySelectorAll('.is-msel').length"))
+const el1 = await ev("__tap(1,{shift:true})"); await sleep(350)
+console.log('ids', el0, el1)
+console.log('after shift: msel', await ev("document.querySelectorAll('.is-msel').length"), 'selClass', await ev("document.querySelectorAll('.uis-el.is-sel').length"), 'selboxOn', await ev("(function(){var b=document.querySelector('.uis-selbox'); if(!b) return 'none'; var r=b.getBoundingClientRect(); var hit=document.elementFromPoint(r.left+4,r.top+4); return hit? (hit.closest('.uis-el')||{}).getAttribute? 'el' : 'x' : 'n' })()"))
+console.log('status', await ev("document.querySelector('.uis-status') ? document.querySelector('.uis-status').innerText.replace(/\\n/g,'|') : ''"))
+ws.close();process.exit(0)

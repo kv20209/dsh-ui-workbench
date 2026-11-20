@@ -1,0 +1,58 @@
+saved 46-app-p13-expand-preview.png
+RESULT {
+ "start": 10,
+ "palette": {
+  "presets": [
+   "preset:searchbar",
+   "preset:menubtn"
+  ],
+  "hasImage": false,
+  "hasSlot": false
+ },
+ "search": {
+  "add": "ok",
+  "dom": "no-group"
+ },
+ "menu": {
+  "add": "ok",
+  "panel": [],
+  "newPanel": "missing",
+  "afterNew": {
+   "pages": 1,
+   "expand": null,
+   "panel": [
+    {
+     "name": "插件版",
+     "w": 900,
+     "h": 640,
+     "els": 10
+    }
+   ]
+  },
+  "edit": "missing",
+  "inPanel": {},
+  "panelEls": 0,
+  "back": "missing"
+ },
+ "pv": {
+  "enter": "missing",
+  "clickMenu": "no-menu",
+  "pop": {
+   "open": false
+  },
+  "afterEsc": {
+   "pop": false,
+   "isPv": false
+  },
+  "reopen": false,
+  "backdrop": "no-back",
+  "afterBack": false
+ },
+ "export": {
+  "open": "missing",
+  "run": "missing",
+  "msg": ""
+ }
+}
+DIALOGS []
+ERRORS []

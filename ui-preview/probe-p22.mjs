@@ -1,0 +1,33 @@
+import fs from 'node:fs'
+const cookie = JSON.parse(fs.readFileSync(new URL('./auth-cookie.json', import.meta.url), 'utf8'))
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms))
+const list = await (await fetch('http://127.0.0.1:9422/json/list')).json()
+for (const t of list) { try { await fetch('http://127.0.0.1:9422/json/close/' + t.id) } catch (e) {} }
+const tgt = await (await fetch('http://127.0.0.1:9422/json/new?' + encodeURIComponent('about:blank'), { method: 'PUT' })).json()
+const ws = new WebSocket(tgt.webSocketDebuggerUrl)
+await new Promise((res) => (ws.onopen = res))
+let id = 0
+const pend = new Map()
+ws.onmessage = (ev) => { const m = JSON.parse(ev.data); if (m.id && pend.has(m.id)) { pend.get(m.id)(m); pend.delete(m.id) } }
+const send = (method, params = {}) => new Promise((res) => { const i = ++id; pend.set(i, res); ws.send(JSON.stringify({ id: i, method, params })) })
+const ev = async (expr) => { const r = await send('Runtime.evaluate', { expression: expr, returnByValue: true, awaitPromise: true }); return r.result && r.result.result ? r.result.result.value : null }
+await send('Runtime.enable'); await send('Page.enable'); await send('Network.enable')
+await send('Emulation.setDeviceMetricsOverride', { width: 1500, height: 950, deviceScaleFactor: 1, mobile: false })
+await send('Network.setCookie', { name: cookie.name, value: cookie.value, domain: '127.0.0.1', path: '/' })
+await send('Page.navigate', { url: cookie.url })
+await sleep(2600)
+await ev("Array.from(document.querySelectorAll('button')).forEach(function(n){ if(n.textContent.trim()==='UI 工作台') n.click() }); 1")
+await sleep(900)
+await ev("(function(){ var t=Array.from(document.querySelectorAll('.uis-tab')).filter(function(n){return n.textContent.trim()==='图层'})[0]; if(t) t.click(); return !!t })()")
+await sleep(600)
+console.log('zone', await ev("document.querySelector('.uis-dropzone') ? 'yes' : 'no'"))
+await ev("(function(){ var rows=Array.from(document.querySelectorAll('.uis-lrow.el')).slice(0,2); rows.forEach(function(r){ r.classList.add('msel') }); return rows.length })()")
+await ev("(document.querySelector('[data-lay-act=\"mkgrp\"]')||{click:function(){}}).click(); 1")
+await sleep(700)
+console.log('grp', await ev("document.querySelectorAll('.uis-lrow.grp').length"))
+console.log('kids', await ev("document.querySelectorAll('.uis-lrow.kid').length"))
+const detach = await ev("(function(){ var kid=document.querySelector('.uis-lrow.kid'); if(!kid) return 'no-kid'; var id=kid.getAttribute('data-lay-el'); var zone=document.querySelector('.uis-dropzone'); var dt=new DataTransfer(); dt.setData('text/plain', JSON.stringify({els:[id]})); zone.dispatchEvent(new DragEvent('drop',{bubbles:true,dataTransfer:dt})); return 'sent' })()")
+console.log('detach', detach)
+await sleep(800)
+console.log('after kids', await ev("document.querySelectorAll('.uis-lrow.kid').length"), 'rows', await ev("document.querySelectorAll('.uis-lrow.el').length"))
+ws.close(); process.exit(0)

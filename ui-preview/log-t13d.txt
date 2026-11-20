@@ -1,0 +1,90 @@
+saved 46-app-p13-expand-preview.png
+RESULT {
+ "start": 10,
+ "palette": {
+  "presets": [
+   "preset:searchbar",
+   "preset:menubtn"
+  ],
+  "hasImage": false,
+  "hasSlot": false
+ },
+ "search": {
+  "add": "ok",
+  "dom": {
+   "kids": 4,
+   "w": 199,
+   "texts": "🔍 搜索指标 筛 ↗"
+  }
+ },
+ "menu": {
+  "add": "ok",
+  "panel": [
+   "整体\n包含 4 个元素",
+   "位置与尺寸\npx · 实时生效",
+   "边框与阴影\nFR-6a",
+   "点击跳转\nFR-17 · 导出后生效",
+   "点击展开\nCR-10 · 面板可编辑",
+   "动效\n库 36 种"
+  ],
+  "newPanel": "ok",
+  "afterNew": {
+   "pages": 2,
+   "expand": {
+    "mode": "dropdown",
+    "mask": true,
+    "animIn": "fadeIn",
+    "animOut": "fadeIn",
+    "page": "pmweenpmu"
+   },
+   "panel": [
+    {
+     "name": "插件版",
+     "w": 900,
+     "h": 640,
+     "els": 12
+    },
+    {
+     "name": "菜单按钮 面板",
+     "w": 240,
+     "h": 280,
+     "els": 0
+    }
+   ]
+  },
+  "edit": "ok",
+  "inPanel": {
+   "page": "菜单按钮 面板\n×",
+   "w": "已保存 11:16:33\n未选中\n元素 0 个\n撤销 0 步\nP4 · 预览/整体/容器/形状/导出\n画布 240 × 280\n需求 v1.14 · UI 稿 v0.10"
+  },
+  "panelEls": 1,
+  "back": "ok"
+ },
+ "pv": {
+  "enter": "ok",
+  "clickMenu": "ok",
+  "pop": {
+   "open": true,
+   "w": 240,
+   "h": 280,
+   "left": 932,
+   "top": 565,
+   "els": 1,
+   "back": true
+  },
+  "afterEsc": {
+   "pop": false,
+   "isPv": true
+  },
+  "reopen": true,
+  "backdrop": "ok",
+  "afterBack": false
+ },
+ "export": {
+  "open": "ok",
+  "run": "ok",
+  "msg": "导出成功：C:\\Users\\Administrator\\Desktop\\dsh-ui-studio-导出（4 个文件，2 块画布）"
+ }
+}
+DIALOGS []
+ERRORS []

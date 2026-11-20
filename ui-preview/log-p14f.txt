@@ -1,0 +1,4 @@
+trigger "none"
+scroll 7
+state {"anim":"none","info":"has"}
+saved 49-app-p14-click-anim.png

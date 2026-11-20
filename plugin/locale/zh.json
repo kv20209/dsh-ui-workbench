@@ -1,0 +1,9 @@
+{
+  "meta": {
+    "title": "UI 工作台",
+    "description": "画界面壳并导出可双击打开的独立 HTML 包；当前为最小骨架，仅界面与页签。"
+  },
+  "sidebar": {
+    "panel": "UI 工作台"
+  }
+}

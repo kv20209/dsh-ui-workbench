@@ -1,0 +1,4 @@
+last el {"kind":"group","name":"搜索栏","id":"el-mwee9mpc-11","kids":4}
+right h4 ["画布背景\n900 × 640","本页自动跳转\nFR-17 · 进入 N 秒","背景图\nFR-6a","主题色\nFR-14 · 改一处全变","背景特效\nCanvas 2D · 独立层","动效\n库 36 种"]
+status "已保存\n未选中\n元素 11 个\n撤销 0 步\nP4 · 预览/整体/容器/形状/导出\n画布 900 × 640\n需求 v1.14 · UI 稿 v0.10"
+canvas last html {"cls":"uis-el is-group","attrs":["class=uis-el is-group","data-el=el-mwee9mpc-11","style=left: 319px; top: 300px; width: 262px; height: 40px; --elbg: transparent;"]}

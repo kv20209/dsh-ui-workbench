@@ -1,0 +1,26 @@
+import fs from 'node:fs'
+const cookie = JSON.parse(fs.readFileSync('ui-preview/auth-cookie.json', 'utf8'))
+const BASE = (cookie.url || 'http://127.0.0.1:60661').replace(/\/$/, '')
+const CDP = 'http://127.0.0.1:9422'
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms))
+const tabs = await (await fetch(CDP + '/json/list')).json()
+const page = tabs.find((t) => t.type === 'page')
+const ws = new WebSocket(page.webSocketDebuggerUrl)
+let id = 0; const waiting = new Map()
+ws.onmessage = (ev) => { const m = JSON.parse(ev.data); if (m.id && waiting.has(m.id)) { waiting.get(m.id)(m); waiting.delete(m.id) } }
+await new Promise((r) => (ws.onopen = r))
+const send = (method, params) => new Promise((r) => { const i = ++id; waiting.set(i, r); ws.send(JSON.stringify({ id: i, method, params: params || {} })) })
+const js = async (expr) => (await send('Runtime.evaluate', { expression: expr, awaitPromise: true, returnByValue: true })).result?.result?.value
+await send('Page.enable'); await send('Runtime.enable'); await send('Network.enable')
+await send('Emulation.setDeviceMetricsOverride', { width: 1600, height: 1000, deviceScaleFactor: 1, mobile: false })
+await send('Network.setCookie', { name: cookie.name, value: cookie.value, url: BASE + '/', path: '/', httpOnly: true })
+await send('Page.navigate', { url: BASE + '/?t=' + Date.now() })
+await sleep(3500)
+await js(`(function(){var b=[...document.querySelectorAll('button')].find(x=>x.textContent.trim()==='UI 工作台');if(b)b.click();return !!b})()`)
+await sleep(2200)
+console.log('pick el:', await js(`(function(){var es=document.querySelectorAll('.uis-el');if(!es.length)return 'no-el';es[0].click();return es.length})()`))
+await sleep(800)
+console.log('right html:', await js(`(function(){var r=document.querySelector('.uis-right')||document.querySelector('.uis-rp');return r?r.innerHTML.replace(/\\s+/g,' ').slice(0,1500):'no-right'})()`))
+console.log('buttons:', await js(`[...document.querySelectorAll('button')].map(function(b){return b.className+'|'+b.textContent.trim()}).slice(0,60)`))
+console.log('selects:', await js(`[...document.querySelectorAll('select')].map(function(s){return {cls:s.className,val:s.value,opts:s.options.length}})`))
+ws.close()

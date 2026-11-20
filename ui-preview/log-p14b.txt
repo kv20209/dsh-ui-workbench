@@ -1,0 +1,3 @@
+scroll no
+state {"anim":"uis-fadeIn","info":"has"}
+saved 49-app-p14-click-anim.png

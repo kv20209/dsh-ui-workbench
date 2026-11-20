@@ -1,0 +1,4 @@
+before {"name":"none","dur":"0.4s","inline":"l-mode: both; animation-iteration-count: 1; cursor: pointer;"}
+click ok
+after {"name":"uis-fadeIn","dur":"0.4s","iter":"1","play":"running"}
+saved 50

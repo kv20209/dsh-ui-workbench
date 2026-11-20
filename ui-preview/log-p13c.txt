@@ -1,0 +1,11 @@
+before 10
+click ok
+after count 11
+toast 已加入「搜索栏」，可直接拖动
+kinds [
+  null, null, null,
+  null, null, null,
+  null, null, null,
+  null, null
+]
+errs []

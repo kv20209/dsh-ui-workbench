@@ -1,0 +1,25 @@
+import fs from 'node:fs'
+const cookie=JSON.parse(fs.readFileSync('auth-cookie.json','utf8')); const sleep=(ms)=>new Promise(r=>setTimeout(r,ms))
+const t=await (await fetch('http://127.0.0.1:9422/json/new?'+encodeURIComponent('about:blank'),{method:'PUT'})).json()
+const ws=new WebSocket(t.webSocketDebuggerUrl); await new Promise(r=>ws.onopen=r)
+let id=0;const pend=new Map();const errs=[]
+ws.onmessage=e=>{const m=JSON.parse(e.data);if(m.id&&pend.has(m.id)){pend.get(m.id)(m);pend.delete(m.id);return}if(m.method==='Runtime.exceptionThrown')errs.push(m.params.exceptionDetails.text)}
+const send=(m,p={})=>new Promise(r=>{const i=++id;pend.set(i,r);ws.send(JSON.stringify({id:i,method:m,params:p}))})
+const ev=async x=>{const r=await send('Runtime.evaluate',{expression:x,returnByValue:true,awaitPromise:true});return r.result&&r.result.result?r.result.result.value:null}
+await send('Runtime.enable');await send('Page.enable');await send('Network.enable')
+await send('Emulation.setDeviceMetricsOverride',{width:1400,height:900,deviceScaleFactor:1,mobile:false})
+await send('Network.setCookie',{name:cookie.name,value:cookie.value,domain:'127.0.0.1',path:'/'})
+await send('Page.navigate',{url:cookie.url});await sleep(2600)
+await ev("localStorage.removeItem('dsh-ui-studio:ai:v1');1")
+await ev("Array.from(document.querySelectorAll('button')).forEach(function(n){if(n.textContent.trim()==='UI 工作台')n.click()});1");await sleep(1800)
+console.log('tabs', JSON.stringify(await ev("Array.from(document.querySelectorAll('.uis-tab')).map(function(n){return n.className+':'+n.textContent.trim()}).slice(0,10)")))
+await ev("(function(){var t=Array.from(document.querySelectorAll('.uis-tab')).filter(function(n){return n.textContent.trim()==='生成'})[0]; if(t) t.click(); return !!t})()")
+await sleep(600)
+await ev("(function(){var d=document.querySelector('.uis-acc'); if(d) d.setAttribute('open',''); return !!d})()")
+await sleep(300)
+const vals=await ev("Array.from(document.querySelectorAll('[data-ai]')).map(function(n){return n.getAttribute('data-ai')+':'+n.value})")
+console.log('vals', JSON.stringify(vals))
+console.log('body', await ev("document.body.innerText.replace(/\\n+/g,'|').slice(0,260)"))
+console.log('gen', await ev("document.querySelectorAll('.uis-gen').length + '/' + document.querySelectorAll('[data-gen]').length + '/' + document.querySelectorAll('.uis-acc').length"))
+console.log('errs', errs.length)
+ws.close();process.exit(0)
