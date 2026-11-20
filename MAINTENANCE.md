@@ -18,9 +18,14 @@
 
 ## 源码与构建（P1）
 
-- `plugin/client.js` 是**产物**，源码在 `src/`（15 个片段，按顶层语句边界切分）。
+- `plugin/client.js` 是**产物**，源码在 `src/`（23 个片段，按顶层语句边界切分）。
 - 改前端代码：改 `src/*.js` → `node scripts/build.mjs` → 刷新 DSH 页面。
 - `node scripts/build.mjs --check` 校验 src/ 与 client.js 是否一致（CI/提交前跑）。
 - `node scripts/split.mjs` 仅用于从 client.js 反向切分（一次性工具）。
 - 验收：`node scripts/verify.mjs`（静态 11 项）、`node scripts/verify.mjs --live --port <DSH端口>`（含宿主在线）。
 - 项目级验收声明在 `scripts/verify.json`（markers / routes / live / liveOptional）。
+
+## P2 收尾
+
+- src/ 现为 23 个片段（最小 120 行一段），最大片段 22-id0.js（约 2449 行）是图层树的一组函数，其内部函数缩进为 6 空格、与 4 空格边界规则不一致，暂不再切；需要时可人工按「图层操作 / 拖拽 / 面板渲染」拆。
+

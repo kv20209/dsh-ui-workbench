@@ -13,7 +13,7 @@ const lines = text.split('\n')
 const dir = path.join(root, 'src')
 
 const isBoundary = (line) => /^ {4}(function\s|var\s|const\s|let\s|return\s)/.test(line)
-const MIN = 260
+const MIN = 120
 const cuts = [0]
 let last = 0
 for (let i = 1; i < lines.length; i++) {
