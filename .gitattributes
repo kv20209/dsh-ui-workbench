@@ -1,0 +1,3 @@
+# 源码片段与产物必须逐字节一致，禁止换行转换
+src/** -text
+plugin/client.js -text
