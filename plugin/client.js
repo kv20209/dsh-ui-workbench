@@ -13,7 +13,7 @@
  * 这些按钮点了只给一句明确提示，不会假装做了。
  */
 window.__ModuleLoader__.load({
-  id: 'dsh-ui-studio',
+  id: 'dsh-ui-workbench',
   factory: (require) => {
     var React = require('react')
     var lastGrpClick = { id: '', t: 0 }

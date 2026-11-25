@@ -1,7 +1,7 @@
 {
-  "name": "dsh-ui-studio",
-  "version": "1.2.6",
-  "description": "UI 工作台：在 DSH 里画界面壳，导出可双击打开的独立 HTML 包。当前为 P2（颜色/文字/形状/边框/背景特效/主题色/按钮四态/背景图/画布尺寸）。",
+  "name": "dsh-ui-workbench",
+  "version": "1.3.0",
+  "description": "UI 工作台：在 DeepSeek Harness 里可视化设计界面（拖拽/形状/颜色/动效/图层/弹窗），一键导出可双击打开的独立 HTML 包。Visual UI designer for DSH with standalone HTML export.",
   "type": "module",
   "main": "index.js",
   "exports": {
@@ -17,19 +17,25 @@
     "client.js",
     "cordis.patch.yml",
     "locale/*.json",
-    "icon.svg"
+    "icon.svg",
+    "README.md",
+    "LICENSE",
+    "CHANGELOG.md"
   ],
   "keywords": [
     "dsh",
     "dsh-plugin",
+    "deepseek-harness",
     "ui",
     "design",
-    "mockup"
+    "designer",
+    "mockup",
+    "html-export"
   ],
   "license": "MIT",
   "engines": {
     "node": ">=20.18",
-    "dsh": ">=0.2.0-rc.2 <0.3.0 || 0.2.2-rc.1"
+    "dsh": ">=0.2.0-rc.2 <0.3.0-0"
   },
   "dsh": {
     "bundle": {
@@ -38,5 +44,6 @@
     "client": {
       "platform": "web"
     }
-  }
+  },
+  "author": "kv20"
 }

@@ -1,6 +1,6 @@
-# dsh-ui-studio —— bundle patch layer
+# dsh-ui-workbench —— bundle patch layer
 #
 # 安装后自动进层栈并挂载：宿主半边（index.js）负责状态，界面由 client.js 渲染。
 - insert:
     - id: ui-studio
-      name: 'dsh-ui-studio'
+      name: 'dsh-ui-workbench'
