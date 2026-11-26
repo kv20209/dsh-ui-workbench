@@ -8,3 +8,4 @@ tmp-*
 *.log
 preview/
 
+ui-preview/auth-cookie.json
