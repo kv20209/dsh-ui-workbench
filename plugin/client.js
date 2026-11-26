@@ -2800,14 +2800,24 @@ var LEFT = {
         return
       }
       if (n === 'ripple') {
-        st.ripples = st.ripples || []
-        if (T % 2 < dt) st.ripples.push({ x: Math.random() * W, y: Math.random() * H, r: 0, a: 1 })
+        if (!st.ripples || !st.ripples.length) {
+          // 首次进入先铺两圈，避免「刚切过来一片空白」以及采样时 0 像素
+          st.ripples = [
+            { x: Math.random() * W, y: Math.random() * H, r: 6, a: 1 },
+            { x: Math.random() * W, y: Math.random() * H, r: 34, a: 0.8 },
+          ]
+        }
+        st.acc = (st.acc || 0) + dt
+        if (st.acc >= 0.5) {
+          st.acc = 0
+          st.ripples.push({ x: Math.random() * W, y: Math.random() * H, r: 0, a: 1 })
+        }
         st.ripples.forEach(function (q) {
-          q.r += 70 * dt * o.speed
-          q.a -= dt * 0.5
+          q.r += 90 * dt * o.speed
+          q.a -= dt * 0.45
           if (q.a > 0) {
-            g.strokeStyle = rgba(o.col, Math.max(0, q.a) * 0.5 * o.ops)
-            g.lineWidth = 1.4
+            g.strokeStyle = rgba(o.col, Math.max(0, q.a) * 0.55 * o.ops)
+            g.lineWidth = 1.6
             g.beginPath(); g.arc(q.x, q.y, q.r, 0, 6.2832); g.stroke()
           }
         })
@@ -2879,7 +2889,7 @@ var LEFT = {
       if (n === 'lightning') {
         var lb = st.bolt || (st.bolt = { flash: 0, pts: [] })
         if (lb.flash > 0) lb.flash -= dt
-        if (lb.flash <= 0 && Math.random() < dt * 0.6) {
+        if (lb.flash <= 0 && (Math.random() < dt * 0.6 || !lb.pts.length)) {
           lb.flash = 0.26
           lb.pts = []
           var bx = W * (0.12 + Math.random() * 0.76)
@@ -2905,8 +2915,9 @@ var LEFT = {
         return
       }
       if (n === 'pulseWave') {
-        var pwv = st.pulses || (st.pulses = [])
-        if (pwv.length < 4 && Math.random() < dt * 1.4) pwv.push({ r: 0, a: 0.85 })
+        if (!st.pulses || !st.pulses.length) st.pulses = [{ r: 12, a: 0.85 }, { r: 78, a: 0.6 }]
+        var pwv = st.pulses
+        if (pwv.length < 4 && Math.random() < dt * 2.4) pwv.push({ r: 0, a: 0.85 })
         pwv.forEach(function (q) { q.r += 120 * dt * o.speed; q.a -= dt * 0.32 })
         st.pulses = pwv.filter(function (q) { return q.a > 0 })
         st.pulses.forEach(function (q) {
@@ -4221,8 +4232,8 @@ var LEFT = {
             docRef.current.els.forEach(function (e) { if (e.id === id) current = e })
             if (!current) return
             rawPatch(id, {
-              x: Math.min(Math.max(0, current.x + delta[0]), docRef.current.w - current.w),
-              y: Math.min(Math.max(0, current.y + delta[1]), docRef.current.h - current.h),
+              x: Math.min(Math.max(0, current.x + delta[0]), Math.max(0, docRef.current.w - current.w)),
+              y: Math.min(Math.max(0, current.y + delta[1]), Math.max(0, docRef.current.h - current.h)),
             })
           }
         }
@@ -4653,6 +4664,14 @@ var LEFT = {
         return { x: x0, y: y0, w: x1 - x0, h: y1 - y0 }
       }
 
+      // 位置兜底：所有改坐标的路径最后都夹回画布内（元素比画布还宽/高时贴左/上，不缩尺寸）
+      function clampPos(d, el) {
+        return Object.assign({}, el, {
+          x: Math.min(Math.max(0, el.x), Math.max(0, d.w - el.w)),
+          y: Math.min(Math.max(0, el.y), Math.max(0, d.h - el.h)),
+        })
+      }
+
       // 对齐：单个对画布，多个对选区外框
       function alignSelected(mode) {
         var ids = selIds()
@@ -4671,7 +4690,7 @@ var LEFT = {
             if (mode === 'top') out.y = box.y
             if (mode === 'vcenter') out.y = Math.round(box.y + (box.h - e.h) / 2)
             if (mode === 'bottom') out.y = box.y + box.h - e.h
-            return out
+            return clampPos(cur, out)
           }),
         }))
         setDirty(true)
@@ -4704,7 +4723,7 @@ var LEFT = {
             var out = Object.assign({}, e)
             if (axis === 'x') out.x = next[e.id]
             else out.y = next[e.id]
-            return out
+            return clampPos(cur, out)
           }),
         }))
         setDirty(true)
@@ -6825,18 +6844,18 @@ function onLeftInput(event) {
               'div',
               { className: 'uis-f2' },
               numField('X', selected.x, function (v) {
-                patchEl(selected.id, { x: Math.min(Math.max(0, v), doc.w - selected.w) })
+                patchEl(selected.id, { x: Math.min(Math.max(0, v), Math.max(0, doc.w - selected.w)) })
               }),
               numField('Y', selected.y, function (v) {
-                patchEl(selected.id, { y: Math.min(Math.max(0, v), doc.h - selected.h) })
+                patchEl(selected.id, { y: Math.min(Math.max(0, v), Math.max(0, doc.h - selected.h)) })
               }),
               numField('W', selected.w, function (v) {
-                var w = Math.max(8, Math.min(v, doc.w - selected.x))
+                var w = Math.max(8, Math.min(v, Math.max(8, doc.w - selected.x)))
                 if (selected.kind === 'group') groupResize(selected, w, selected.h)
                 else patchEl(selected.id, { w: w })
               }),
               numField('H', selected.h, function (v) {
-                var h = Math.max(8, Math.min(v, doc.h - selected.y))
+                var h = Math.max(8, Math.min(v, Math.max(8, doc.h - selected.y)))
                 if (selected.kind === 'group') groupResize(selected, selected.w, h)
                 else patchEl(selected.id, { h: h })
               }),
