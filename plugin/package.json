@@ -1,6 +1,6 @@
 {
   "name": "dsh-ui-workbench",
-  "version": "1.3.0",
+  "version": "1.3.1",
   "description": "UI 工作台：在 DeepSeek Harness 里可视化设计界面（拖拽/形状/颜色/动效/图层/弹窗），一键导出可双击打开的独立 HTML 包。Visual UI designer for DSH with standalone HTML export.",
   "type": "module",
   "main": "index.js",
@@ -37,6 +37,14 @@
     "node": ">=20.18",
     "dsh": ">=0.2.0-rc.2 <0.3.0-0"
   },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/kv20209/dsh-ui-workbench.git"
+  },
+  "homepage": "https://github.com/kv20209/dsh-ui-workbench#readme",
+  "bugs": {
+    "url": "https://github.com/kv20209/dsh-ui-workbench/issues"
+  },
   "dsh": {
     "bundle": {
       "patch": "./cordis.patch.yml"
@@ -45,5 +53,5 @@
       "platform": "web"
     }
   },
-  "author": "kv20"
+  "author": "kv20209"
 }

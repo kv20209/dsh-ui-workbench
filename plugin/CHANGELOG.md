@@ -1,5 +1,11 @@
 # 更新记录
 
+## 1.3.1
+
+- 补全仓库信息：`repository` / `homepage` / `bugs` 指向 GitHub 源码仓库
+- 作者字段改为 GitHub 用户名 `kv20209`
+- 功能与 1.3.0 完全一致（仅为元数据修正）
+
 ## 1.3.0
 
 - 包名更名：`dsh-ui-studio` → `dsh-ui-workbench`（npm 上原名已被他人占用）。内部标识保持兼容：HTTP 路由仍为 `/dsh-ui-studio/*`、localStorage 键仍为 `dsh-ui-studio:*`，因此已存文档与设置不会丢。
