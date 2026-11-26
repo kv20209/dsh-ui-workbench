@@ -8071,13 +8071,13 @@ onDrop: onLayerDrop,
                             else addToMulti(e.id)
                             return
                           }
-                          setMulti([])
+                          // 点的是已多选中的元素：保留多选（否则一开始拖动就把其他虚线标识清掉）
+                          if (multi.indexOf(e.id) < 0) setMulti([])
                           beginGesture(event, 'move')
                         },
                         onDoubleClick: function (event) {
                           event.stopPropagation()
-                          if (kids) {
-                            // 双击整体 = 进入内部，之后点里面的成员可单独选中/拖动
+                          if (kids) {                            // 双击整体 = 进入内部，之后点里面的成员可单独选中/拖动
                             setEnter(e.id)
                             setSel(e.id)
                             setMulti([])
